@@ -152,9 +152,7 @@ function meanOfNonNull(values: (number | null)[]): number | null {
  */
 function computeHallucinationAbsence(results: ExerciseResult[]): number | null {
   const substantive = results.filter(
-    (r) =>
-      r.transportStatus !== "transport_failure" &&
-      r.semanticStatus !== "missing_usage",
+    (r) => r.transportStatus !== "transport_failure",
   );
   if (substantive.length === 0) return null;
   const fabricated = substantive.filter(

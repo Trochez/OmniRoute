@@ -49,7 +49,6 @@ export {
   buildSamplePlan,
   generateParameterizedExercises,
   getExerciseCatalogVersion,
-  type MicrobenchExercise as ExerciseType,
 } from "./exercises.ts";
 
 export {
@@ -96,6 +95,4 @@ export {
   settleEntry,
   checkCumulativeBudget,
   DEFAULT_BUDGET_USD,
-  type BudgetReservation as Reservation,
-  type FailClosedGuard as Guard,
 } from "./budget.ts";
