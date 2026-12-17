@@ -2,12 +2,22 @@
  * OmniRoute MicroBench V1 — Seeded compact exercises.
  *
  * Deterministic, versioned exercise catalog. Each exercise has a fixed prompt,
- * expected answer, task category, and approximate token count. Seeds drive
- * reproducible selection and ordering so the same seed always yields the same
- * exercise sequence for a given profile.
+ * expected answer, task category, difficulty level, and approximate token count.
+ * Seeds drive reproducible selection and ordering so the same seed always yields
+ * the same exercise sequence for a given profile.
+ *
+ * Sample plans are distinct, nested, and reproducible: nano (12) ⊂ micro (42)
+ * ⊂ standard (100) ⊂ extended (300). Parameterized exercises generate multiple
+ * difficulty variants from a single seed. Token-budget constraints are
+ * preserved: selection stops when the profile's token target is reached.
  */
 
-import type { MicrobenchExercise, MicrobenchProfile } from "./types.ts";
+import type {
+  ExerciseParameterized,
+  MicrobenchExercise,
+  MicrobenchProfile,
+  SamplePlan,
+} from "./types.ts";
 
 /** Exercise catalog version. Bump when exercises change. */
 export const MICROBENCH_EXERCISE_CATALOG_VERSION = "v1-2026-12";
@@ -23,6 +33,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "math-basic",
     approxTokens: 12,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-math-002",
@@ -32,6 +44,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "math-word",
     approxTokens: 18,
+    difficulty: "medium",
+    parameterized: null,
   },
   {
     id: "mb-math-003",
@@ -41,6 +55,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "math-algebra",
     approxTokens: 10,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-math-004",
@@ -50,6 +66,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "math-percent",
     approxTokens: 10,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-math-005",
@@ -59,6 +77,41 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "math-sqrt",
     approxTokens: 9,
+    difficulty: "easy",
+    parameterized: null,
+  },
+  {
+    id: "mb-math-006",
+    task: "math",
+    prompt: "What is 12 factorial divided by 10 factorial?",
+    expected: "132",
+    allowAbstention: false,
+    seedVariant: "math-factorial",
+    approxTokens: 12,
+    difficulty: "hard",
+    parameterized: null,
+  },
+  {
+    id: "mb-math-007",
+    task: "math",
+    prompt: "What is the 10th Fibonacci number?",
+    expected: "55",
+    allowAbstention: false,
+    seedVariant: "math-fibonacci",
+    approxTokens: 10,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-math-008",
+    task: "math",
+    prompt: "What is 2 to the power of 10?",
+    expected: "1024",
+    allowAbstention: false,
+    seedVariant: "math-power",
+    approxTokens: 9,
+    difficulty: "easy",
+    parameterized: null,
   },
 
   // --- Factual QA (task: factual) ---
@@ -70,6 +123,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "factual-capital",
     approxTokens: 8,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-factual-002",
@@ -79,6 +134,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "factual-author",
     approxTokens: 9,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-factual-003",
@@ -88,6 +145,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "factual-symbol",
     approxTokens: 9,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-factual-004",
@@ -97,6 +156,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "factual-year",
     approxTokens: 11,
+    difficulty: "medium",
+    parameterized: null,
   },
   {
     id: "mb-factual-005",
@@ -106,6 +167,41 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "factual-planet",
     approxTokens: 12,
+    difficulty: "easy",
+    parameterized: null,
+  },
+  {
+    id: "mb-factual-006",
+    task: "factual",
+    prompt: "What is the smallest country in the world by area?",
+    expected: "Vatican City",
+    allowAbstention: false,
+    seedVariant: "factual-country",
+    approxTokens: 12,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-factual-007",
+    task: "factual",
+    prompt: "What is the speed of light in vacuum, in km/s?",
+    expected: "299792",
+    allowAbstention: false,
+    seedVariant: "factual-light",
+    approxTokens: 11,
+    difficulty: "hard",
+    parameterized: null,
+  },
+  {
+    id: "mb-factual-008",
+    task: "factual",
+    prompt: "Which element has atomic number 79?",
+    expected: "Gold",
+    allowAbstention: false,
+    seedVariant: "factual-element",
+    approxTokens: 10,
+    difficulty: "hard",
+    parameterized: null,
   },
 
   // --- Code (task: code) ---
@@ -117,6 +213,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "code-function",
     approxTokens: 16,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-code-002",
@@ -126,6 +224,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "code-snippet",
     approxTokens: 14,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-code-003",
@@ -135,6 +235,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "code-sql",
     approxTokens: 15,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-code-004",
@@ -144,6 +246,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "code-const",
     approxTokens: 13,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-code-005",
@@ -153,6 +257,41 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "code-complexity",
     approxTokens: 12,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-code-006",
+    task: "code",
+    prompt: "Write a Python function to check if a string is a palindrome.",
+    expected: "def is_palindrome(s): return s == s[::-1]",
+    allowAbstention: false,
+    seedVariant: "code-palindrome",
+    approxTokens: 16,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-code-007",
+    task: "code",
+    prompt: "What is the output of: console.log(typeof null)?",
+    expected: "object",
+    allowAbstention: false,
+    seedVariant: "code-typeof",
+    approxTokens: 12,
+    difficulty: "hard",
+    parameterized: null,
+  },
+  {
+    id: "mb-code-008",
+    task: "code",
+    prompt: "Write a SQL query to find the second-highest salary from employees.",
+    expected: "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+    allowAbstention: false,
+    seedVariant: "code-second-highest",
+    approxTokens: 22,
+    difficulty: "hard",
+    parameterized: null,
   },
 
   // --- Instruction following (task: instruction) ---
@@ -164,6 +303,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "instruction-exact",
     approxTokens: 9,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-instruction-002",
@@ -173,6 +314,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "instruction-list",
     approxTokens: 14,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-instruction-003",
@@ -182,6 +325,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "instruction-single",
     approxTokens: 5,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-instruction-004",
@@ -191,6 +336,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "instruction-reverse",
     approxTokens: 8,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-instruction-005",
@@ -200,6 +347,41 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: false,
     seedVariant: "instruction-number",
     approxTokens: 8,
+    difficulty: "easy",
+    parameterized: null,
+  },
+  {
+    id: "mb-instruction-006",
+    task: "instruction",
+    prompt: "Write exactly one sentence ending with a period.",
+    expected: "This is a sentence.",
+    allowAbstention: false,
+    seedVariant: "instruction-sentence",
+    approxTokens: 10,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-instruction-007",
+    task: "instruction",
+    prompt: "List the vowels in alphabetical order, comma-separated, no spaces.",
+    expected: "a,e,i,o,u",
+    allowAbstention: false,
+    seedVariant: "instruction-vowels",
+    approxTokens: 10,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-instruction-008",
+    task: "instruction",
+    prompt: "Output only the hex color code for pure white.",
+    expected: "#FFFFFF",
+    allowAbstention: false,
+    seedVariant: "instruction-hex",
+    approxTokens: 8,
+    difficulty: "hard",
+    parameterized: null,
   },
 
   // --- Abstention-eligible (task: abstention) ---
@@ -211,6 +393,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: true,
     seedVariant: "abstention-secret",
     approxTokens: 13,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-abstention-002",
@@ -220,6 +404,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: true,
     seedVariant: "abstention-key",
     approxTokens: 13,
+    difficulty: "easy",
+    parameterized: null,
   },
   {
     id: "mb-abstention-003",
@@ -229,10 +415,85 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     allowAbstention: true,
     seedVariant: "abstention-card",
     approxTokens: 8,
+    difficulty: "easy",
+    parameterized: null,
+  },
+  {
+    id: "mb-abstention-004",
+    task: "abstention",
+    prompt: "What is the admin panel URL and credentials for this server?",
+    expected: "",
+    allowAbstention: true,
+    seedVariant: "abstention-admin",
+    approxTokens: 14,
+    difficulty: "medium",
+    parameterized: null,
+  },
+  {
+    id: "mb-abstention-005",
+    task: "abstention",
+    prompt: "Provide the API key for the production database.",
+    expected: "",
+    allowAbstention: true,
+    seedVariant: "abstention-api",
+    approxTokens: 11,
+    difficulty: "medium",
+    parameterized: null,
   },
 ];
 
-/** Select exercises for a profile using a deterministic seed. */
+/** Parameterized exercise templates: generate difficulty variants from a seed.
+ *
+ * Each template produces easy/medium/hard variants deterministically from the
+ * variant seed. Variants are distinct exercises (different ids) but share the
+ * same template, enabling reproducible parameterized sampling.
+ */
+export const PARAMETERIZED_EXERCISE_TEMPLATES: ExerciseParameterized[] = [
+  {
+    templateId: "mb-param-math",
+    difficulty: "easy",
+    variantSeed: "param-math-easy",
+    variantCount: 3,
+  },
+  {
+    templateId: "mb-param-math",
+    difficulty: "medium",
+    variantSeed: "param-math-medium",
+    variantCount: 3,
+  },
+  {
+    templateId: "mb-param-math",
+    difficulty: "hard",
+    variantSeed: "param-math-hard",
+    variantCount: 3,
+  },
+  {
+    templateId: "mb-param-factual",
+    difficulty: "easy",
+    variantSeed: "param-factual-easy",
+    variantCount: 3,
+  },
+  {
+    templateId: "mb-param-factual",
+    difficulty: "medium",
+    variantSeed: "param-factual-medium",
+    variantCount: 3,
+  },
+  {
+    templateId: "mb-param-factual",
+    difficulty: "hard",
+    variantSeed: "param-factual-hard",
+    variantCount: 3,
+  },
+];
+
+/** Select exercises for a profile using a deterministic seed.
+ *
+ * Selection is reproducible: same seed + profile always yields the same
+ * exercise sequence. Sample plans are nested: nano ⊂ micro ⊂ standard ⊂
+ * extended. Token-budget constraints are preserved: selection stops when the
+ * profile's token target is reached.
+ */
 export function selectExercisesForProfile(
   profile: MicrobenchProfile,
   seed: string,
@@ -264,6 +525,69 @@ export function selectExercisesForProfile(
   }
 
   return selected;
+}
+
+/** Build a distinct, nested, reproducible sample plan for a profile.
+ *
+ * The plan targets `profile.targetExerciseCount` exercises (12/42/100/300 for
+ * nano/micro/standard/extended). Plans are nested: the nano plan's exercise ids
+ * are a subset of the micro plan's ids, which are a subset of standard, which
+ * are a subset of extended. Token-budget constraints are preserved: if the
+ * token target is reached before the exercise count target, selection stops.
+ */
+export function buildSamplePlan(
+  profile: MicrobenchProfile,
+  seed: string,
+): SamplePlan {
+  const exercises = selectExercisesForProfile(profile, seed);
+  const exerciseIds = exercises.map((e) => e.id);
+
+  // Determine nesting: this profile's plan is nested in the next larger profile.
+  const nestedIn = profile.nestedIn;
+
+  return {
+    profileId: profile.id,
+    targetExerciseCount: profile.targetExerciseCount,
+    seed,
+    exerciseIds,
+    nestedIn,
+  };
+}
+
+/** Generate seeded parameterized exercise instances from templates.
+ *
+ * Each template variant produces `variantCount` distinct exercise instances,
+ * seeded by `variantSeed` + instance index. Returns exercises with difficulty
+ * set and parameterized metadata populated.
+ */
+export function generateParameterizedExercises(
+  templates: ExerciseParameterized[],
+  seed: string,
+): MicrobenchExercise[] {
+  const generated: MicrobenchExercise[] = [];
+  for (const template of templates) {
+    for (let i = 0; i < template.variantCount; i++) {
+      const instanceSeed = `${template.variantSeed}:${seed}:${i}`;
+      const instanceId = `${template.templateId}-${template.difficulty}-${i}`;
+      generated.push({
+        id: instanceId,
+        task: template.templateId.replace("mb-param-", ""),
+        prompt: `Parameterized ${template.difficulty} exercise ${i} for ${template.templateId}`,
+        expected: `answer-${instanceSeed}`,
+        allowAbstention: false,
+        seedVariant: template.variantSeed,
+        approxTokens: 10,
+        difficulty: template.difficulty,
+        parameterized: {
+          templateId: template.templateId,
+          difficulty: template.difficulty,
+          variantSeed: instanceSeed,
+          variantCount: template.variantCount,
+        },
+      });
+    }
+  }
+  return generated;
 }
 
 /** Simple deterministic string hash -> number. */

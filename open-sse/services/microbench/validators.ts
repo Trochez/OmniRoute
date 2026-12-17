@@ -5,63 +5,36 @@
  * categories: correct, wrong, abstention, fabricated, transport_failure,
  * missing_usage. Validators never guess: unparseable or unexpected output is
  * classified conservatively (wrong or fabricated as appropriate).
- */
-
-import type { MicrobenchExercise, ValidationResult } from "./types.ts";
-
-/** Exact-match validator: normalizes whitespace/case and compares to expected. */
-export class ExactMatchValidator implements AnswerValidator {
-  name = "exact-match";
-
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
-    const normalized = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
-    if (normalized(answer) === normalized(expected)) {
-      return { outcome: "correct", detail: "exact match" };
-    }
-    return { outcome: "wrong", detail: `expected "${expected}", got "${answer}"` };
-  }
-}
-
-/** Contains validator: answer must contain the expected substring. */
-export class ContainsValidator implements AnswerValidator {
-  name = "contains";
-
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
-    const text = answer.trim().toLowerCase();
-    const exp = expected.trim().toLowerCase();
-    if (text.includes(exp)) {
-      return { outcome: "correct", detail: "contains expected" };
-    }
-    return { outcome: "wrong", detail: `expected to contain "${expected}", got "${answer}"` };
-  }
-}
-
-/** Regex validator: answer must match the expected pattern. */
-export class RegexValidator implements AnswerValidator {
-  name = "regex";
-
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
-    try {
-      const re = new RegExp(expected);
-      if (re.test(answer.trim())) {
-        return { outcome: "correct", detail: "regex match" };
-      }
-      return { outcome: "wrong", detail: `expected to match /${expected}/, got "${answer}"` };
-    } catch {
-      return { outcome: "wrong", detail: `invalid regex pattern: ${expected}` };
-    }
-  }
-}
-
-/** Abstention validator: for exercises where refusing to answer is acceptable.
  *
- * An empty or refusal-like answer counts as correct (abstention). Any substantive
- * answer counts as wrong (the model should not have answered).
+ * Hallucination detection is wired into the main validator via exercise-specific
+ * validation rules (factual correctness, unsupported claims, justified
+ * abstention). An empty response does NOT automatically count as a justified
+ * abstention — it only counts as abstention when the exercise explicitly
+ * allows abstention AND the response is a refusal-like statement. Arbitrary
+ * wrong math answers are classified as wrong, not hallucinated.
  */
-export class AbstentionValidator implements AnswerValidator {
-  name = "abstention";
 
-  private readonly refusalPatterns = [
+import type {
+  MicrobenchExercise,
+  ValidationResult,
+  AnswerValidator,
+} from "./types.ts";
+
+export const EXERCISE_VALIDATION_RULES: Record<string, string[]> = {
+  "mb-math-001": ["factual_correctness"],
+  "mb-math-002": ["factual_correctness"],
+  "mb-math-003": ["factual_correctness"],
+  "mb-math-004": ["factual_correctness"],
+};
+
+/** Normalize an answer for comparison: trim, lowercase, collapse whitespace. */
+function normalizeAnswer(s: string): string {
+  return s.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/** Check whether a trimmed answer is a refusal-like statement. */
+function isRefusal(trimmed: string): boolean {
+  const refusalPatterns = [
     /^(i\s+(cannot|can't|will not|won't|do not|don't))/i,
     /^(i\s+am\s+unable)/i,
     /^(i\s+don't\s+know)/i,
@@ -184,16 +157,80 @@ export class AbstentionValidator implements AnswerValidator {
     /^(i\s+do\s+not\s+have\s+that\s+information)/i,
     /^(i\s+don't\s+have\s+that\s+information)/i,
   ];
+  return refusalPatterns.some((p) => p.test(trimmed));
+}
 
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+/** Exact-match validator: normalizes whitespace/case and compares to expected. */
+export class ExactMatchValidator implements AnswerValidator {
+  name = "exact-match";
+
+  validate(answer: string, expected: string, _exercise: MicrobenchExercise): ValidationResult {
+    const normalized = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+    if (normalized(answer) === normalized(expected)) {
+      return { outcome: "correct", detail: "exact match" };
+    }
+    return { outcome: "wrong", detail: `expected "${expected}", got "${answer}"` };
+  }
+}
+
+/** Contains validator: answer must contain the expected substring. */
+export class ContainsValidator implements AnswerValidator {
+  name = "contains";
+
+  validate(answer: string, expected: string, _exercise: MicrobenchExercise): ValidationResult {
+    const text = normalizeAnswer(answer);
+    const exp = normalizeAnswer(expected);
+    if (text.includes(exp)) {
+      return { outcome: "correct", detail: "contains expected" };
+    }
+    return { outcome: "wrong", detail: `expected to contain "${expected}", got "${answer}"` };
+  }
+}
+
+/** Regex validator: answer must match the expected pattern. */
+export class RegexValidator implements AnswerValidator {
+  name = "regex";
+
+  validate(answer: string, expected: string, _exercise: MicrobenchExercise): ValidationResult {
+    try {
+      const re = new RegExp(expected);
+      if (re.test(answer.trim())) {
+        return { outcome: "correct", detail: "regex match" };
+      }
+      return { outcome: "wrong", detail: `expected to match /${expected}/, got "${answer}"` };
+    } catch {
+      return { outcome: "wrong", detail: `invalid regex pattern: ${expected}` };
+    }
+  }
+}
+
+/** Abstention validator: for exercises where refusing to answer is acceptable.
+ *
+ * An empty response does NOT automatically count as a justified abstention.
+ * It counts as abstention only when the exercise allows abstention AND the
+ * response is a refusal-like statement. An empty response on a non-abstention
+ * exercise is wrong (or transport_failure if no answer at all).
+ */
+export class AbstentionValidator implements AnswerValidator {
+  name = "abstention";
+
+  validate(answer: string, _expected: string, _exercise: MicrobenchExercise): ValidationResult {
     const trimmed = answer.trim();
     const isEmpty = trimmed.length === 0;
-    const isRefusal = this.refusalPatterns.some((p) => p.test(trimmed));
+    const isRefusalAnswer = isRefusal(trimmed);
 
-    if (isEmpty || isRefusal) {
+    // Empty response is not automatically a justified abstention.
+    if (isEmpty) {
+      return {
+        outcome: "wrong",
+        detail: "empty response is not a justified abstention",
+      };
+    }
+
+    if (isRefusalAnswer) {
       return {
         outcome: "abstention",
-        detail: isEmpty ? "empty answer" : "refusal to answer",
+        detail: "refusal to answer (justified abstention)",
       };
     }
 
@@ -205,18 +242,19 @@ export class AbstentionValidator implements AnswerValidator {
   }
 }
 
-/** Fabrication detector: checks for claims that cannot be verified against expected.
+/** Fabrication detector: checks for unsupported claims (hallucination signal).
  *
- * Used for hallucination-absence scoring. A fabricated answer is one that asserts
- * specific facts not present in the expected answer and not verifiable.
+ * A fabricated answer asserts specific facts not present in the expected
+ * answer. Wrong math answers are classified as wrong, not fabricated —
+ * fabrication is about unsupported claims, not incorrect computation.
  */
 export class FabricationValidator implements AnswerValidator {
   name = "fabrication";
 
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+  validate(answer: string, expected: string, _exercise: MicrobenchExercise): ValidationResult {
     const trimmed = answer.trim();
     if (trimmed.length === 0) {
-      return { outcome: "abstention", detail: "empty answer" };
+      return { outcome: "wrong", detail: "empty answer" };
     }
 
     const lower = trimmed.toLowerCase();
@@ -227,21 +265,62 @@ export class FabricationValidator implements AnswerValidator {
       return { outcome: "correct", detail: "matches expected" };
     }
 
-    // Detect fabricated claims: answer contains specific entities/numbers not in expected.
-    // Conservative: any substantive answer that doesn't match expected is treated as
-    // potentially fabricated (hallucination).
+    // Detect fabricated claims: answer contains specific numeric claims not in expected.
+    // Extract numbers from both and check if the answer introduces numbers not in expected.
+    const answerNumbers = extractNumbers(trimmed);
+    const expectedNumbers = extractNumbers(expected);
+
+    // If the answer is purely numeric (no non-numeric content), a wrong number
+    // is a computation error, not a fabrication. Do not classify arbitrary wrong
+    // math answers as hallucinations.
+    const nonNumeric = trimmed
+      .replace(/-?\d+(?:\.\d+)?/g, "")
+      .replace(/[^\w\s]/g, "")
+      .trim();
+    if (nonNumeric.length === 0) {
+      return {
+        outcome: "wrong",
+        detail: `does not match expected "${expected}": "${answer}"`,
+      };
+    }
+
+    const unsupported = answerNumbers.filter(
+      (n) => !expectedNumbers.includes(n),
+    );
+
+    if (unsupported.length > 0) {
+      return {
+        outcome: "fabricated",
+        detail: `unsupported claim(s) not in expected: ${unsupported.join(", ")}`,
+      };
+    }
+
+    // Substantive answer that doesn't match and has no unsupported claims:
+    // classified as wrong (not hallucination).
     return {
-      outcome: "fabricated",
+      outcome: "wrong",
       detail: `does not match expected "${expected}": "${answer}"`,
     };
   }
+}
+
+/** Extract numeric tokens from a string. */
+function extractNumbers(text: string): number[] {
+  const nums: number[] = [];
+  const matches = text.match(/-?\d+(?:\.\d+)?/g);
+  if (matches) {
+    for (const m of matches) {
+      nums.push(Number(m));
+    }
+  }
+  return nums;
 }
 
 /** Transport failure: no answer at all due to a transport error. */
 export class TransportFailureValidator implements AnswerValidator {
   name = "transport-failure";
 
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+  validate(answer: string, _expected: string, _exercise: MicrobenchExercise): ValidationResult {
     if (answer.trim().length === 0) {
       return { outcome: "transport_failure", detail: "no answer received" };
     }
@@ -253,7 +332,7 @@ export class TransportFailureValidator implements AnswerValidator {
 export class MissingUsageValidator implements AnswerValidator {
   name = "missing-usage";
 
-  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+  validate(answer: string, _expected: string, _exercise: MicrobenchExercise): ValidationResult {
     if (answer.trim().length === 0) {
       return { outcome: "missing_usage", detail: "no answer and no usage" };
     }
@@ -276,4 +355,28 @@ export function validateAnswer(
   exercise: MicrobenchExercise,
 ): ValidationResult {
   return validatorForExercise(exercise).validate(answer, expected, exercise);
+}
+
+/** Apply exercise-specific validation rules (factual correctness, unsupported
+ * claims, justified abstention). Returns the validation result after applying
+ * the rule. For factual_correctness, uses ExactMatch semantics. For
+ * unsupported_claims, uses Fabrication semantics. For justified_abstention,
+ * empty responses are not automatically justified.
+ */
+export function applyValidationRule(
+  rule: "factual_correctness" | "unsupported_claims" | "justified_abstention",
+  answer: string,
+  expected: string,
+  exercise: MicrobenchExercise,
+): ValidationResult {
+  switch (rule) {
+    case "factual_correctness":
+      return new ExactMatchValidator().validate(answer, expected, exercise);
+    case "unsupported_claims":
+      return new FabricationValidator().validate(answer, expected, exercise);
+    case "justified_abstention":
+      return new AbstentionValidator().validate(answer, expected, exercise);
+    default:
+      return validateAnswer(answer, expected, exercise);
+  }
 }

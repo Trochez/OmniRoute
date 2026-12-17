@@ -14,8 +14,22 @@ export {
   type ModelScore,
   type ExerciseResult,
   type ExerciseOutcome,
+  type SemanticStatus,
+  type TransportStatus,
+  type UsageStatus,
+  type CompositeValidity,
   type MeasurementConditions,
   type SpeedReferenceThresholds,
+  type SpeedNormalization,
+  type WilsonInterval,
+  type ValidationRule,
+  type ResponseQualityDimensions,
+  type BudgetLedger,
+  type BudgetLedgerEntry,
+  type CapabilityMetadata,
+  type ExerciseDifficulty,
+  type ExerciseParameterized,
+  type SamplePlan,
   type ValidationResult,
   type AnswerValidator,
   type AdaptiveSampleConfig,
@@ -23,7 +37,6 @@ export {
   type MicrobenchCheckpoint,
   type MicrobenchExport,
   type BudgetReservation,
-  type BudgetDecision,
   type FailClosedGuard,
   type MicrobenchTimingCapture,
 } from "./types.ts";
@@ -31,7 +44,10 @@ export {
 export {
   MICROBENCH_EXERCISES,
   MICROBENCH_EXERCISE_CATALOG_VERSION,
+  PARAMETERIZED_EXERCISE_TEMPLATES,
   selectExercisesForProfile,
+  buildSamplePlan,
+  generateParameterizedExercises,
   getExerciseCatalogVersion,
   type MicrobenchExercise as ExerciseType,
 } from "./exercises.ts";
@@ -46,13 +62,13 @@ export {
   MissingUsageValidator,
   validatorForExercise,
   validateAnswer,
-  type AnswerValidator as ValidatorType,
+  applyValidationRule,
+  EXERCISE_VALIDATION_RULES,
 } from "./validators.ts";
 
 export {
   computeModelScore,
   rankModels,
-  type ModelScore as ScoreType,
 } from "./scoring.ts";
 
 export {
@@ -62,8 +78,6 @@ export {
   DEFAULT_KNOWN_MODELS,
   DEFAULT_KNOWN_PROVIDERS,
   type EstablishedCandidate,
-  type ModelSelectionInput as SelectionInput,
-  type ModelSelectionResult as SelectionResult,
 } from "./selection.ts";
 
 export {
@@ -71,14 +85,16 @@ export {
   runAdaptiveSamplingAll,
   adaptiveSummary,
   DEFAULT_ADAPTIVE_CONFIG,
-  type AdaptiveSampleConfig as SampleConfig,
-  type AdaptiveSampleResult as SampleResult,
 } from "./adaptive.ts";
 
 export {
   reserveBudget,
   buildFailClosedGuard,
   enforceFailClosed,
+  createBudgetLedger,
+  recordReservation,
+  settleEntry,
+  checkCumulativeBudget,
   DEFAULT_BUDGET_USD,
   type BudgetReservation as Reservation,
   type FailClosedGuard as Guard,

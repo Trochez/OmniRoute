@@ -47,12 +47,33 @@ export type ExerciseOutcome =
   | "transport_failure"
   | "missing_usage";
 
-/** Result of running one exercise against one model. */
+/** Semantic correctness of the answer, independent of transport and usage. */
+export type SemanticStatus = "correct" | "wrong" | "abstention" | "fabricated";
+
+/** Transport-level status of the request. */
+export type TransportStatus = "ok" | "transport_failure";
+
+/** Usage-reporting status of the response. */
+export type UsageStatus = "reported" | "missing";
+
+/** Result of running one exercise against one model.
+ *
+ * The three statuses are recorded independently so that missing usage never
+ * erases semantic correctness, and transport failures never masquerade as
+ * semantic outcomes. The `outcome` field is the derived composite classification.
+ */
 export interface ExerciseResult {
   exerciseId: string;
   modelId: string;
   providerId: string;
+  /** Derived composite outcome (one of ExerciseOutcome). */
   outcome: ExerciseOutcome;
+  /** Independent semantic correctness of the answer. */
+  semanticStatus: SemanticStatus;
+  /** Independent transport-level status. */
+  transportStatus: TransportStatus;
+  /** Independent usage-reporting status. */
+  usageStatus: UsageStatus;
   /** Raw answer text (may be empty on transport failure). */
   answer: string;
   /** Validator-specific detail (e.g. expected vs actual). */
@@ -77,22 +98,114 @@ export interface ExerciseResult {
   streamTiming: StreamTiming | null;
 }
 
+/** Whether a composite score is valid and why. */
+export interface CompositeValidity {
+  valid: boolean;
+  /** Human-readable reason when invalid (null when valid). */
+  reason: string | null;
+}
+
+/** Budget ledger entry: one reservation + its settlement. */
+export interface BudgetLedgerEntry {
+  /** Unique request identifier. */
+  requestId: string;
+  providerId: string;
+  modelId: string;
+  /** Tokens authorized before the request. */
+  reservedTokens: number;
+  /** USD authorized before the request. */
+  reservedUsd: number;
+  /** Tokens actually consumed (settled after the request). */
+  actualTokens: number;
+  /** USD actually consumed (settled after the request). */
+  actualUsd: number;
+  /** Whether settlement has been recorded. */
+  settled: boolean;
+  /** ISO timestamp of settlement, or null when not yet settled. */
+  settledAt: string | null;
+}
+
+/** Cumulative budget ledger across all requests in a run. */
+export interface BudgetLedger {
+  totalReservedTokens: number;
+  totalReservedUsd: number;
+  totalActualTokens: number;
+  totalActualUsd: number;
+  entries: BudgetLedgerEntry[];
+}
+
+/** Verified capability metadata for a provider/model pair. */
+export interface CapabilityMetadata {
+  providerId: string;
+  modelId: string;
+  supportsStreaming: boolean;
+  supportsToolUse: boolean;
+  maxOutputTokens: number;
+  /** Whether pricing is established for this pair (fail-closed if false). */
+  knownPricing: boolean;
+  /** Price per 1M input tokens in USD. */
+  pricePer1MInputTokensUsd: number;
+  /** Price per 1M output tokens in USD. */
+  pricePer1MOutputTokensUsd: number;
+}
+
+/** Versioned speed normalization reference thresholds. */
+export interface SpeedNormalization {
+  version: string;
+  /** TTFT reference in ms. */
+  ttftReferenceMs: number;
+  /** Output throughput reference in tokens/s. */
+  throughputReferenceTokensPerSec: number;
+  /** Total latency reference in ms. */
+  latencyReferenceMs: number;
+}
+
+/** Wilson score interval for a binary metric. */
+export interface WilsonInterval {
+  center: number;
+  halfWidth: number;
+  lower: number;
+  upper: number;
+  n: number;
+}
+
+/** Exercise-specific validation rule. */
+export interface ValidationRule {
+  exerciseId: string;
+  rule: "factual_correctness" | "unsupported_claims" | "justified_abstention";
+  description: string;
+}
+
+/** Independent response-quality dimensions (does not duplicate power). */
+export interface ResponseQualityDimensions {
+  /** Independent constraint satisfaction [0,1] or null when unevaluable. */
+  constraints: number | null;
+  /** Answer completeness [0,1] or null when unevaluable. */
+  completeness: number | null;
+  /** Format compliance [0,1] or null when unevaluable. */
+  format: number | null;
+  /** Instruction following [0,1] or null when unevaluable. */
+  instructionFollowing: number | null;
+}
+
 /** Aggregate score for one model across all its exercises. */
 export interface ModelScore {
   modelId: string;
   providerId: string;
-  /** Weighted composite score [0,1]. */
-  composite: number;
+  /** Weighted composite score [0,1]. Null when results are empty or transport-only. */
+  composite: number | null;
+  /** Whether the composite score is valid and why. */
+  compositeValidity: CompositeValidity;
   /** Power: correctness of answers [0,1]. */
-  power: number;
+  power: number | null;
   /** Consistency: agreement across repeated seeds [0,1]. */
-  consistency: number;
+  consistency: number | null;
   /** Response quality: judged answer quality [0,1]. */
-  responseQuality: number;
+  responseQuality: number | null;
   /** Hallucination absence: 1 - fabricated-claim rate [0,1]. */
-  hallucinationAbsence: number;
+  hallucinationAbsence: number | null;
   /** Response speed: against fixed reference thresholds [0,1]. */
-  responseSpeed: number;
+  responseSpeed: number | null;
   /** Per-outcome counts. */
   outcomes: Record<ExerciseOutcome, number>;
   /** Total exercises run. */
@@ -109,6 +222,8 @@ export interface ModelScore {
   totalInputTokens: number;
   /** Total actual output tokens. */
   totalOutputTokens: number;
+  /** Independent response-quality dimensions (does not duplicate power). */
+  responseQualityDimensions: ResponseQualityDimensions;
 }
 
 /** Fixed weights for the V1 composite score. Sums to 1.0. */
@@ -120,18 +235,46 @@ export const MICROBENCH_V1_WEIGHTS = {
   responseSpeed: 0.15,
 } as const;
 
-/** Profile definitions: target cumulative tokens per model. */
+/** Profile definitions: target cumulative tokens per model and target exercise count. */
 export interface MicrobenchProfile {
   id: "nano" | "micro" | "standard" | "extended";
   name: string;
   targetCumulativeTokensPerModel: number;
+  /** Target number of exercise evaluations (where budget permits). */
+  targetExerciseCount: number;
+  /** Whether this profile's plan is nested within the next larger profile. */
+  nestedIn: "micro" | "standard" | "extended" | null;
 }
 
 export const MICROBENCH_PROFILES: Record<string, MicrobenchProfile> = {
-  nano: { id: "nano", name: "Nano", targetCumulativeTokensPerModel: 1000 },
-  micro: { id: "micro", name: "Micro", targetCumulativeTokensPerModel: 3500 },
-  standard: { id: "standard", name: "Standard", targetCumulativeTokensPerModel: 10000 },
-  extended: { id: "extended", name: "Extended", targetCumulativeTokensPerModel: 30000 },
+  nano: {
+    id: "nano",
+    name: "Nano",
+    targetCumulativeTokensPerModel: 1000,
+    targetExerciseCount: 12,
+    nestedIn: "micro",
+  },
+  micro: {
+    id: "micro",
+    name: "Micro",
+    targetCumulativeTokensPerModel: 3500,
+    targetExerciseCount: 42,
+    nestedIn: "standard",
+  },
+  standard: {
+    id: "standard",
+    name: "Standard",
+    targetCumulativeTokensPerModel: 10000,
+    targetExerciseCount: 100,
+    nestedIn: "extended",
+  },
+  extended: {
+    id: "extended",
+    name: "Extended",
+    targetCumulativeTokensPerModel: 30000,
+    targetExerciseCount: 300,
+    nestedIn: null,
+  },
 } as const;
 
 /** Default speed reference thresholds (versioned, fixed). */
@@ -142,6 +285,9 @@ export const DEFAULT_SPEED_THRESHOLDS: SpeedReferenceThresholds = {
 };
 
 export const DEFAULT_SPEED_THRESHOLD_VERSION = "v1-2026-12";
+
+/** Difficulty level for parameterized exercises. */
+export type ExerciseDifficulty = "easy" | "medium" | "hard";
 
 /** A single seeded compact exercise. */
 export interface MicrobenchExercise {
@@ -158,6 +304,34 @@ export interface MicrobenchExercise {
   seedVariant: string;
   /** Approximate token count of the exercise. */
   approxTokens: number;
+  /** Difficulty level (easy/medium/hard). */
+  difficulty: ExerciseDifficulty;
+  /** Parameterized exercise template (null when not parameterized). */
+  parameterized: ExerciseParameterized | null;
+}
+
+/** A parameterized exercise template that generates multiple difficulty variants
+ * from a single seed. Each variant is a distinct exercise instance.
+ */
+export interface ExerciseParameterized {
+  /** Base template id. */
+  templateId: string;
+  /** Difficulty of this variant. */
+  difficulty: ExerciseDifficulty;
+  /** Seed used to derive this variant. */
+  variantSeed: string;
+  /** Number of distinct instances this template can generate. */
+  variantCount: number;
+}
+
+/** Sample plan for a profile: distinct, nested, reproducible exercise sets. */
+export interface SamplePlan {
+  profileId: "nano" | "micro" | "standard" | "extended";
+  targetExerciseCount: number;
+  seed: string;
+  exerciseIds: string[];
+  /** Whether the plan is nested within the next larger profile's plan. */
+  nestedIn: string | null;
 }
 
 /** Model/provider selection contract input. */
