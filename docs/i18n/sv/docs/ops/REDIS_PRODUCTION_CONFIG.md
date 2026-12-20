@@ -76,7 +76,7 @@ const redis = new Redis(REDIS_URL, {
 
 **Viktiga avvägningar:**
 
-- `maxRetriesPerRequest: null` + `retryStrategy` — föredras för produktion så att transienta Redis -omstarter inte omedelbart misslyckas med varje begäran. Reserven i minnet i `checkRateLimit()` absorberar felsökvägen.
+- `maxRetriesPerRequest: null` + `retryStrategy` — föredras för produktion så att transienta Redis -omstarter inte omedelbart misslyckas med varje begäran. Fallback i minnet i `checkRateLimit()` absorberar felsökvägen.
 - `lazyConnect: true` — undviker ett uppstartsberoende av att Redis är uppe innan servern börjar acceptera anslutningar.
 - `enableAutoPipelining: true` — minskar tur- och returresor för samtidiga räntegränskontroller; fördelaktigt vid > 50 RPS på en enda anslutning.
 
@@ -106,11 +106,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Compose Settings
 
-Prod compose (`docker-compose.prod.yml`) använder `redis:8.6.2-alpine`. Tillägga:
+Prod compose (`docker-compose.prod.yml`) använder `redis:8.8.5-alpine`. Tillägga:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite reserv                            |
 | `src/lib/quota/redisQuotaStore.ts` | Separat Redis klient för valfri kvotbutik                   |
 | `src/lib/quota/storeFactory.ts`    | Växlar mellan `sqlite` och `redis` kvotdrivrutiner          |
-| `docker-compose.prod.yml`          | Prod Redis container (bild `redis:8.6.2-alpine`)            |
+| `docker-compose.prod.yml`          | Prod Redis container (bild `redis:8.8.5-alpine`)            |
 | `.env.example`                     | Redis env vars dokumentation                                |
 | `src/app/api/local/redis/`         | API rutter för dev container orkestrering                   |
 | `bin/cli/commands/redis.mjs`       | CLI -kommandon för dev container orkestrering               |

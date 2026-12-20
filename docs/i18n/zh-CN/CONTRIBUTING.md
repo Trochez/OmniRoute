@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-使用带有自己的依赖关系树的 checkout 进行安装。要匹配CI的 npm 版本，请使用[config/ci/toolchain.json](config/ci/toolchain.json)中的 pin。
+使用带有自己的依赖关系树的 checkout 进行安装。要匹配CI的 npm 版本，请使用[config/ci/toolchain.json](../../../config/ci/toolchain.json)中的 pin。
 
 `setup:dev`准备锁定的Bun可执行文件，验证已安装的本机运行时，同步`.env`并安装 Husky 挂钩。在本地运行集成套件之前准备OpenCode可执行文件。
 
@@ -48,13 +48,13 @@ npm run test:integration
 
 发展的关键变量：
 
-| 多变的                 | 发展默认                 | 描述         |
-| ---------------------- | ------------------------ | ------------ |
-| `PORT`                 | `20128`                  | 服务器端口   |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | 前端基础URL  |
-| `JWT_SECRET`           | （启动时生成）           | JWT签名秘籍  |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | 首次登录密码 |
-| `APP_LOG_LEVEL`        | `info`                   | 日志详细级别 |
+| 多变的                 | 发展默认                 | 描述                                                                 |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | 服务器端口                                                           |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | 前端基础URL                                                          |
+| `JWT_SECRET`           | （启动时生成）           | JWT签名秘籍                                                          |
+| `INITIAL_PASSWORD`     | _（未设置）_             | 可选的首次启动密码；未设置入职向导（日志关闭环回中的一次性引导令牌） |
+| `APP_LOG_LEVEL`        | `info`                   | 日志详细级别                                                         |
 
 ### 仪表板设置
 
@@ -425,7 +425,7 @@ docs/
 - [ ] 错误响应通过 `buildErrorBody()` / `sanitizeErrorMessage()` 处理——响应正文中不得包含原始堆栈跟踪（参见 [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md)）
 - [ ] Shell 命令（`exec` / `spawn`）通过 `env` 传递运行时值，而不是使用字符串插值
 - [ ] 所有输入均使用 Zod schema 进行验证
-- [ ] 对于面向用户的更改，已在 `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` 下添加变更日志**片段**（参见 [`changelog.d/README.md`](./changelog.d/README.md)）——请勿直接编辑 `CHANGELOG.md`；片段会在发布时聚合，并且不同 PR 之间绝不会发生冲突
+- [ ] 对于面向用户的更改，已在 `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` 下添加变更日志**片段**（参见 [`changelog.d/README.md`](../../../changelog.d/README.md)）——请勿直接编辑 `CHANGELOG.md`；片段会在发布时聚合，并且不同 PR 之间绝不会发生冲突
 - [ ] 文档已更新（如适用）
 - [ ] 未引入新的 CodeQL / Secret-Scanning 警报，或者每个警报均已驳回，并提供了引用相关 `docs/security/` 文档的技术理由
 - [ ] 会生成子进程的路由（`/api/mcp/`、`/api/cli-tools/runtime/`）已在 `src/server/authz/routeGuard.ts` 中归类为 `isLocalOnlyPath()`——参见[硬性规则 #15](docs/security/ROUTE_GUARD_TIERS.md)

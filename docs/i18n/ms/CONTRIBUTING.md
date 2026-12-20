@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Gunakan daftar keluar dengan pokok pergantungan sendiri untuk pemasangan. Untuk memadankan versi npm CI, gunakan pin dalam [config/ci/toolchain.json](config/ci/toolchain.json).
+Gunakan daftar keluar dengan pokok pergantungan sendiri untuk pemasangan. Untuk memadankan versi npm CI, gunakan pin dalam [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` menyediakan Bun boleh laku yang dikunci, mengesahkan masa jalan asli yang dipasang, menyegerakkan `.env` dan memasang cangkuk Husky. Sediakan OpenCode boleh laku sebelum menjalankan suite integrasi secara setempat.
 
@@ -43,13 +43,13 @@ Jalankan `npm run env:sync` untuk mencipta `.env` daripada templat atau tambah e
 
 Pembolehubah utama untuk pembangunan:
 
-| Pembolehubah           | Lalai Pembangunan           | Penerangan                    |
-| ---------------------- | --------------------------- | ----------------------------- |
-| `PORT`                 | `20128`                     | Port pelayan                  |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Base URL untuk frontend       |
-| `JWT_SECRET`           | (dihasilkan pada permulaan) | rahsia tandatangan JWT        |
-| `INITIAL_PASSWORD`     | `CHANGEME`                  | Kata laluan log masuk pertama |
-| `APP_LOG_LEVEL`        | `info`                      | Tahap verbositi log           |
+| Pembolehubah           | Lalai Pembangunan           | Penerangan                                                                                                                        |
+| ---------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                     | Port pelayan                                                                                                                      |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Base URL untuk frontend                                                                                                           |
+| `JWT_SECRET`           | (dihasilkan pada permulaan) | rahsia tandatangan JWT                                                                                                            |
+| `INITIAL_PASSWORD`     | _(tidak ditetapkan)_        | Kata laluan but pertama pilihan; biarkan tidak ditetapkan untuk wizard onboarding (token bootstrap sekali dalam log off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                      | Tahap verbositi log                                                                                                               |
 
 ### Tetapan Papan Pemuka
 
@@ -86,11 +86,11 @@ Binaan penyumbang melakukan pengesahan kompilasi sahaja: ia tidak memasang penge
 
 ### Bina Susun Atur Output
 
-| Direktori | Kandungan                                                                     | Dijejaki |
-| --------- | ----------------------------------------------------------------------------- | -------- |
-| `src/`    | Sumber aplikasi (TypeScript / TSX)                                            | ya       |
-| `.build/` | Perantaraan — `next build` output (diabaikan, `distDir = .build/next`)        | Tidak    |
-| `dist/`   | — himpunan boleh dihantar yang dipasang oleh `assembleStandalone` (diabaikan) | Tidak    |
+| Direktori | Kandungan                                                                | Dijejaki |
+| --------- | ------------------------------------------------------------------------ | -------- |
+| `src/`    | Sumber aplikasi (TypeScript / TSX)                                       | ya       |
+| `.build/` | Perantaraan — `next build` output (diabaikan, `distDir = .build/next`)   | Tidak    |
+| `dist/`   | Himpunan boleh dihantar — dipasang oleh `assembleStandalone` (diabaikan) | Tidak    |
 
 Saluran paip binaan ialah satu laluan:
 
@@ -419,7 +419,7 @@ Tulis ujian unit dalam `tests/unit/` yang sekurang-kurangnya merangkumi:
 - [ ] Respons ralat disalurkan melalui `buildErrorBody()` / `sanitizeErrorMessage()` — tiada surih tindanan mentah dalam badan respons (lihat [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Perintah shell (`exec` / `spawn`) menghantar nilai masa jalan melalui `env`, bukan melalui interpolasi rentetan
 - [ ] Semua input disahkan dengan skema Zod
-- [ ] **Fragmen** log perubahan ditambahkan di bawah `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` untuk perubahan yang memberi kesan kepada pengguna (lihat [`changelog.d/README.md`](./changelog.d/README.md)) — **jangan** edit `CHANGELOG.md` secara langsung; fragmen digabungkan semasa keluaran dan tidak pernah bercanggah antara PR
+- [ ] **Fragmen** log perubahan ditambahkan di bawah `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` untuk perubahan yang memberi kesan kepada pengguna (lihat [`changelog.d/README.md`](../../../changelog.d/README.md)) — **jangan** edit `CHANGELOG.md` secara langsung; fragmen digabungkan semasa keluaran dan tidak pernah bercanggah antara PR
 - [ ] Dokumentasi dikemas kini (jika berkenaan)
 - [ ] Tiada amaran CodeQL / Secret-Scanning baharu dibuka, atau setiap satunya ditolak dengan justifikasi teknikal yang merujuk dokumen `docs/security/` yang berkaitan
 - [ ] Laluan yang mencetuskan proses anak (`/api/mcp/`, `/api/cli-tools/runtime/`) diklasifikasikan sebagai `isLocalOnlyPath()` dalam `src/server/authz/routeGuard.ts` — lihat [Peraturan Tegas #15](docs/security/ROUTE_GUARD_TIERS.md)

@@ -20,7 +20,7 @@ i kroków uzgadniania.
 - **Node.js** `>=22.22.2 <23` lub `>=24.0.0 <27` (zalecane: 24 LTS)
 - **npm** 10 +
 
-> **Windows z węzłem 24:** użyj aktualnej wersji łatki 24 LTS (co najmniej 24.20.0). Wcześniejsze wydania mogą zostać przerwane po pomyślnych testach, gdy `--test-force-exit` zamknie proces. [Poprawka Windows libuv](https://github.com/nodejs/node/pull/61999) Node rozwiązuje tę awarię środowiska wykonawczego; pozostaw włączone potwierdzenia testów i kontrole wyjścia biegacza.
+> **Windows z węzłem 24:** użyj aktualnej wersji 24 łatek LTS (co najmniej 24.20.0). Wcześniejsze wydania mogą zostać przerwane po pomyślnych testach, gdy `--test-force-exit` zamknie proces. [Poprawka Windows libuv](https://github.com/nodejs/node/pull/61999) Node rozwiązuje tę awarię środowiska wykonawczego; pozostaw włączone potwierdzenia testów i kontrole wyjścia biegacza.
 
 - **Git**
 
@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Do instalacji użyj kasy z własnym drzewem zależności. Aby dopasować wersję npm CI, użyj pinu w [config/ci/toolchain.json](config/ci/toolchain.json).
+Do instalacji użyj kasy z własnym drzewem zależności. Aby dopasować wersję npm CI, użyj pinu w [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` przygotowuje zablokowany plik wykonywalny Bun, weryfikuje zainstalowane natywne środowiska wykonawcze, synchronizuje `.env` i instaluje hooki Husky. Przygotuj plik wykonywalny OpenCode przed lokalnym uruchomieniem pakietu integracyjnego.
 
@@ -48,13 +48,13 @@ Uruchom `npm run env:sync`, aby utworzyć `.env` z szablonu lub dodać brakując
 
 Kluczowe zmienne dla rozwoju:
 
-| Zmienny                | Domyślne rozwiązanie rozwojowe | Opis                            |
-| ---------------------- | ------------------------------ | ------------------------------- |
-| `PORT`                 | `20128`                        | Port serwera                    |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`       | Baza URL dla frontendu          |
-| `JWT_SECRET`           | (generowane przy uruchomieniu) | tajemnica podpisania JWT        |
-| `INITIAL_PASSWORD`     | `CHANGEME`                     | Hasło pierwszego logowania      |
-| `APP_LOG_LEVEL`        | `info`                         | Poziom szczegółowości dziennika |
+| Zmienny                | Domyślne rozwiązanie rozwojowe | Opis                                                                                                                                                           |
+| ---------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                        | Port serwera                                                                                                                                                   |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`       | Baza URL dla frontendu                                                                                                                                         |
+| `JWT_SECRET`           | (generowane przy uruchomieniu) | tajemnica podpisania JWT                                                                                                                                       |
+| `INITIAL_PASSWORD`     | _(nieoprawny)_                 | Opcjonalne hasło pierwszego uruchomienia; pozostaw nieustawione dla kreatora dołączania (jednorazowy token ładowania początkowego w logach poza pętlą zwrotną) |
+| `APP_LOG_LEVEL`        | `info`                         | Poziom szczegółowości dziennika                                                                                                                                |
 
 ### Ustawienia panelu
 
@@ -110,7 +110,7 @@ npm run build
 
 `npm run build:contributor` używa profilu kompilacji przeznaczonego wyłącznie do zaplecza. Tymczasowo blokuje pliki UI pulpitu nawigacyjnego podczas budowania, zachowuje procedury obsługi tras API i przywraca oryginalne pliki po kompilacji. Użyj `npm run build` do zmian wpływających na pulpit nawigacyjny UI lub do sprawdzenia pełnej wersji; profil współautora nie zastępuje kompilacji wydania.
 
-> **VPS wdrożyć notatkę:** zdalny katalog obrazów `/usr/lib/node_modules/omniroute/app/` pozostaje niezmieniony. Umiejętności wdrażania rsynchronizują z nim zawartość `dist/`. Przeniesiono tylko ścieżkę wyjściową kompilacji w repo (`app/` → `dist/`).
+> **VPS wdrożyć notatkę:** zdalny katalog obrazów `/usr/lib/node_modules/omniroute/app/` pozostaje niezmieniony. Umiejętności wdrażania rsynchronizują z nim zawartość `dist/`. Przesunięto tylko ścieżkę wyjściową kompilacji w repo (`app/` → `dist/`).
 
 Domyślne URLs:
 
@@ -425,7 +425,7 @@ Napisz testy jednostkowe w `tests/unit/`, obejmujące co najmniej:
 - [ ] Odpowiedzi na błędy przechodzą przez `buildErrorBody()` / `sanitizeErrorMessage()` — brak surowych śladów stosu w treściach odpowiedzi (patrz [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Polecenia powłoki (`exec` / `spawn`) przekazują wartości czasu wykonania przez `env`, a nie poprzez interpolację ciągów
 - [ ] Wszystkie dane wejściowe zostały zweryfikowane za pomocą schematów Zod
-- [ ] Dziennik zmian** fragment** dodano w `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` dla zmian widocznych dla użytkownika (zobacz [`changelog.d/README.md`](./changelog.d/README.md) ) — do** nie** edytuj bezpośrednio `CHANGELOG.md` ; fragmenty są agregowane w momencie wydania i nigdy nie powodują konfliktów między PRs
+- [ ] Dziennik zmian** fragment** dodano w `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` dla zmian widocznych dla użytkownika (zobacz [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** nie** edytuj bezpośrednio `CHANGELOG.md` ; fragmenty są agregowane w momencie wydania i nigdy nie powodują konfliktów między PRs
 - [ ] Zaktualizowano dokumentację (jeśli dotyczy)
 - [ ] Nie otwarto żadnych nowych alertów CodeQL / Secret-Scanning lub każdy z nich został odrzucony z uzasadnieniem technicznym odnoszącym się do odpowiedniego `docs/security/` ZQB
 - [ ] Trasy generujące procesy potomne (`/api/mcp/`, `/api/cli-tools/runtime/`) sklasyfikowane jako `isLocalOnlyPath()` w `src/server/authz/routeGuard.ts` — patrz [Twarda reguła #15](docs/security/ROUTE_GUARD_TIERS.md)

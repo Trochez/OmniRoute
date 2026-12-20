@@ -20,7 +20,7 @@ pokrivenost i korake usklađivanja.
 - **Node.js** `>=22.22.2 <23` ili `>=24.0.0 <27` (preporučeno: 24 LTS)
 - **npm** 10 +
 
-> **Windows sa čvorom 24:** koristite trenutno izdanje 24 LTS zakrpe (najmanje 24.20.0). Ranija izdanja mogu se prekinuti nakon uspješnih testova kada `--test-force-exit` zatvori proces. Nodeov [Windows libuv popravak](https://github.com/nodejs/node/pull/61999) adresira ovaj rušenje u toku izvršavanja; neka testne tvrdnje i izlazne provjere pokretača budu uključene.
+> **Windows sa čvorom 24:** koristite trenutno izdanje 24 LTS zakrpe (najmanje 24.20.0). Ranija izdanja se mogu prekinuti nakon uspješnih testova kada `--test-force-exit` zatvori proces. Nodeov [Windows libuv popravak](https://github.com/nodejs/node/pull/61999) adresira ovaj rušenje u toku izvršavanja; neka testne tvrdnje i izlazne provjere pokretača budu uključene.
 
 - **Git**
 
@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Koristite checkout sa vlastitim stablom zavisnosti za instalaciju. Za podudaranje CI inom npm verzijom, koristite pin u [config/ci/toolchain.json](config/ci/toolchain.json).
+Koristite checkout sa vlastitim stablom zavisnosti za instalaciju. Za podudaranje CI inom npm verzijom, koristite pin u [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` priprema zaključani Bun izvršni fajl, provjerava instalirana izvorna vremena izvođenja, sinkronizira `.env` i instalira Husky kuke. Pripremite OpenCode izvršnu datoteku prije lokalnog pokretanja integracijskog paketa.
 
@@ -48,13 +48,13 @@ Pokrenite `npm run env:sync` da kreirate `.env` iz predloška ili dodate unose k
 
 Ključne varijable za razvoj:
 
-| Varijabilna            | Development Default          | Opis                     |
-| ---------------------- | ---------------------------- | ------------------------ |
-| `PORT`                 | `20128`                      | Port servera             |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Baza URL za frontend     |
-| `JWT_SECRET`           | (generira se pri pokretanju) | JWT tajna potpisivanja   |
-| `INITIAL_PASSWORD`     | `CHANGEME`                   | Lozinka za prvu prijavu  |
-| `APP_LOG_LEVEL`        | `info`                       | Nivo opširnosti dnevnika |
+| Varijabilna            | Development Default          | Opis                                                                                                                                                      |
+| ---------------------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                      | Port servera                                                                                                                                              |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Baza URL za frontend                                                                                                                                      |
+| `JWT_SECRET`           | (generira se pri pokretanju) | JWT tajna potpisivanja                                                                                                                                    |
+| `INITIAL_PASSWORD`     | _(nepostavljeno)_            | Opciona lozinka za prvo pokretanje; ostavite nepodešenim za čarobnjaka za uključivanje (jednokratni token za pokretanje u evidenciji bez povratne petlje) |
+| `APP_LOG_LEVEL`        | `info`                       | Nivo opširnosti dnevnika                                                                                                                                  |
 
 ### Postavke kontrolne table
 
@@ -420,7 +420,7 @@ Napišite unit testove u `tests/unit/` koji pokrivaju najmanje:
 - [ ] Odgovori s greškama prolaze kroz `buildErrorBody()` / `sanitizeErrorMessage()` — nema neobrađenih stack traceova u tijelima odgovora (pogledajte [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Shell komande (`exec` / `spawn`) prosljeđuju vrijednosti tokom izvršavanja putem `env`, a ne putem interpolacije stringova
 - [ ] Svi ulazi validirani su pomoću Zod schema
-- [ ] **Fragment** dnevnika promjena dodan je u `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za promjene vidljive korisnicima (pogledajte [`changelog.d/README.md`](./changelog.d/README.md)) — **nemojte** direktno uređivati `CHANGELOG.md`; fragmenti se objedinjuju prilikom izdavanja i nikada ne uzrokuju konflikte između PR-ova
+- [ ] **Fragment** dnevnika promjena dodan je u `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za promjene vidljive korisnicima (pogledajte [`changelog.d/README.md`](../../../changelog.d/README.md)) — **nemojte** direktno uređivati `CHANGELOG.md`; fragmenti se objedinjuju prilikom izdavanja i nikada ne uzrokuju konflikte između PR-ova
 - [ ] Dokumentacija je ažurirana (ako je primjenjivo)
 - [ ] Nisu otvorena nova CodeQL upozorenja / upozorenja skeniranja tajni ili je svako od njih odbačeno uz tehničko obrazloženje koje upućuje na relevantni dokument u `docs/security/`
 - [ ] Rute koje pokreću podređene procese (`/api/mcp/`, `/api/cli-tools/runtime/`) klasificirane su kao `isLocalOnlyPath()` u `src/server/authz/routeGuard.ts` — pogledajte [Strogo pravilo #15](docs/security/ROUTE_GUARD_TIERS.md)

@@ -476,7 +476,7 @@ scripts/
 
 Перелік воріт і політика: [QUALITY_GATES.md](QUALITY_GATES.md).
 
-## `config/` конфігурація — з версіями та стан воріт
+## `config/` — конфігурація версії та стан шлюзу
 
 | шлях                                     | призначення                                                                                                                 |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -491,7 +491,6 @@ scripts/
 | `quality/eslint-suppressions.json`       | Заморожені придушення ESLint, застосовані `npm run lint`                                                                    |
 | `quality/gate-manifest.json`             | Маніфест шлюзу перевірено `scripts/quality/gate-manifest.mjs`                                                               |
 | `quality/vitest-exclusions.json`         | Карантинна інвентаризація для `vitest.quarantine.config.ts`                                                                 |
-| `quality/skill-templates/`               | Канонічні шаблони SKILL.md перевірено `scripts/quality/check-skill-contract.mjs`                                            |
 | `quality/release-acceptance.schema.json` | Схему підтвердження випуску-прийняття — див. [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                   |
 | `release/`                               | Узгодження журналу змін і власний маніфест wreq-js, перелік ліцензій і сповіщень                                            |
 

@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Jiri ndenye ọpụpụ nwere osisi ndabere nke ya maka nrụnye. Iji dakọọ ụdị npm nke CI, jiri pin na [config/ci/toolchain.json](config/ci/toolchain.json).
+Jiri ndenye ọpụpụ nwere osisi ndabere nke ya maka nrụnye. Iji dakọọ ụdị npm nke CI, jiri pin na [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` na-akwadebe Bun akpọchiri akpọchi, na-enyocha oge ịgba ọsọ arụnyere arụnyere, mekọrịta `.env`, wee tinye nko Husky. Kwadebe OpenCode executable tupu ị na-agba ọsọ nke mwekota suite na mpaghara.
 
@@ -48,13 +48,13 @@ Gbaa `npm run env:sync` ka imepụta `.env` site na ndebiri ma ọ bụ tinye nd
 
 Isi mgbanwe maka mmepe:
 
-| Na-agbanwe agbanwe     | Nkwalite mmepe           | Nkọwa                   |
-| ---------------------- | ------------------------ | ----------------------- |
-| `PORT`                 | `20128`                  | ọdụ ụgbọ mmiri sava     |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL maka ihu ihu   |
-| `JWT_SECRET`           | (emebere na mmalite)     | JWT mbinye aka nzuzo    |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Paswọdu nbanye mbụ      |
-| `APP_LOG_LEVEL`        | `info`                   | Debanye ọkwa n'okwu ọnụ |
+| Na-agbanwe agbanwe     | Nkwalite mmepe           | Nkọwa                                                                                                              |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                 | `20128`                  | ọdụ ụgbọ mmiri sava                                                                                                |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL maka ihu ihu                                                                                              |
+| `JWT_SECRET`           | (emebere na mmalite)     | JWT mbinye aka nzuzo                                                                                               |
+| `INITIAL_PASSWORD`     | _(Edobeghi)_             | Nhọrọ nke paswọọdụ mbụ-boot; hapụ onye na-ahụ maka ịbanye n'ụgbọelu (token bootstrap otu oge na logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Debanye ọkwa n'okwu ọnụ                                                                                            |
 
 ### Ntọala dashboard
 
@@ -112,7 +112,7 @@ npm run build
 
 > **VPS ndetu:** ndekọ ihe onyonyo dịpụrụ adịpụ `/usr/lib/node_modules/omniroute/app/` agbanwebeghị. Nkà na-ebunye rsync ọdịnaya nke `dist/` n'ime ya. Naanị ụzọ mmepụta in-repo wulitere (`app/` → `dist/`).
 
-URLs mbụ:
+Ihe URLs:
 
 - **Dashboard** : `http://localhost:20128/dashboard`
 - **API**: `http://localhost:20128/v1`
@@ -425,7 +425,7 @@ Dee unit tests na `tests/unit/` nke ga-ekpuchi ma ọ dịkarịa ala:
 - [ ] Nzaghachi njehie na-agafe na `buildErrorBody()` / `sanitizeErrorMessage()` — enweghị raw stack traces n'ime response bodies (lee [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Iwu shell (`exec` / `spawn`) na-ebufe runtime values site na `env`, ọ bụghị site na string interpolation
 - [ ] E jiri Zod schemas nyochaa inputs niile
-- [ ] Agbakwunyere **fragment** nke changelog n'okpuru `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` maka mgbanwe ndị ọrụ ga-ahụ (lee [`changelog.d/README.md`](./changelog.d/README.md)) — **edezila** `CHANGELOG.md` ozugbo; a na-achịkọta fragments n'oge release, ha anaghịkwa enwe esemokwu n'etiti PR dị iche iche
+- [ ] Agbakwunyere **fragment** nke changelog n'okpuru `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` maka mgbanwe ndị ọrụ ga-ahụ (lee [`changelog.d/README.md`](../../../changelog.d/README.md)) — **edezila** `CHANGELOG.md` ozugbo; a na-achịkọta fragments n'oge release, ha anaghịkwa enwe esemokwu n'etiti PR dị iche iche
 - [ ] Emelitere documentation (ma ọ bụrụ na ọ dị mkpa)
 - [ ] Enweghị alerts ọhụrụ nke CodeQL / Secret-Scanning e mepere, ma ọ bụ a kagburu nke ọ bụla site na technical justification nke na-arụtụ aka na doc kwesịrị ekwesị dị na `docs/security/`
 - [ ] E kọwara routes ndị na-amalite child processes (`/api/mcp/`, `/api/cli-tools/runtime/`) dị ka `isLocalOnlyPath()` n'ime `src/server/authz/routeGuard.ts` — lee [Iwu Siri Ike #15](docs/security/ROUTE_GUARD_TIERS.md)

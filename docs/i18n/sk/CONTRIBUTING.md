@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Na inštaláciu použite pokladňu s vlastným stromom závislostí. Ak chcete zodpovedať verzii npm CI, použite pin v [config/ci/toolchain.json](config/ci/toolchain.json).
+Na inštaláciu použite pokladňu s vlastným stromom závislostí. Ak chcete zodpovedať verzii npm CI, použite pin v [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` pripraví uzamknutý spustiteľný Bun, overí nainštalované natívne runtime, synchronizuje `.env` a nainštaluje Husky hooks. Pred lokálnym spustením integračného balíka pripravte spustiteľný súbor OpenCode.
 
@@ -48,13 +48,13 @@ Spustite `npm run env:sync` a vytvorte `.env` zo šablóny alebo pridajte chýba
 
 Kľúčové premenné pre vývoj:
 
-| Variabilné             | Vývojové predvolené         | Popis                        |
-| ---------------------- | --------------------------- | ---------------------------- |
-| `PORT`                 | `20128`                     | Port servera                 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Základňa URL pre frontend    |
-| `JWT_SECRET`           | (vygenerované pri spustení) | JWT podpisové tajomstvo      |
-| `INITIAL_PASSWORD`     | `CHANGEME`                  | Prvé prihlasovacie heslo     |
-| `APP_LOG_LEVEL`        | `info`                      | Zaznamenať úroveň výrečnosti |
+| Variabilné             | Vývojové predvolené         | Popis                                                                                                                                           |
+| ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                     | Port servera                                                                                                                                    |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Základňa URL pre frontend                                                                                                                       |
+| `JWT_SECRET`           | (vygenerované pri spustení) | JWT podpisové tajomstvo                                                                                                                         |
+| `INITIAL_PASSWORD`     | _(nenastavené)_             | Voliteľné heslo pri prvom spustení; ponechajte nenastavené pre sprievodcu registráciou (jednorazový bootstrap token v protokoloch off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                      | Zaznamenať úroveň výrečnosti                                                                                                                    |
 
 ### Nastavenia ovládacieho panela
 
@@ -425,7 +425,7 @@ Napíšte jednotkové testy v `tests/unit/`, ktoré pokrývajú minimálne:
 - [ ] Smerovanie chybových odpovedí cez `buildErrorBody()` / `sanitizeErrorMessage()` — žiadne nespracované stopy zásobníka v telách odpovedí (pozri [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Príkazy shellu (`exec` / `spawn`) odovzdávajú hodnoty runtime cez `env`, nie cez reťazcovú interpoláciu
 - [ ] Všetky vstupy overené schémami Zod
-- [ ] Denník zmien** fragment** pridané pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` pre zmeny týkajúce sa používateľa (pozri [`changelog.d/README.md`](./changelog.d/README.md) ) — do** nie** upraviť `CHANGELOG.md` priamo; fragmenty sú agregované v čase vydania a nikdy nie sú v konflikte medzi PRs
+- [ ] Denník zmien** fragment** pridané pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` pre zmeny týkajúce sa používateľa (pozri [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** nie** upraviť `CHANGELOG.md` priamo; fragmenty sú agregované v čase vydania a nikdy nie sú v konflikte medzi PRs
 - [ ] Aktualizovaná dokumentácia (ak je k dispozícii)
 - [ ] Neboli otvorené žiadne nové upozornenia CodeQL / Secret-Scanning alebo boli všetky zamietnuté s technickým odôvodnením odkazujúcim na príslušný `docs/security/`
 - [ ] Cesty, ktoré vytvárajú podriadené procesy (`/api/mcp/`, `/api/cli-tools/runtime/`) klasifikované ako `isLocalOnlyPath()` v `src/server/authz/routeGuard.ts` — pozri [tvrdé pravidlo #15](docs/security/ROUTE_GUARD_TIERS.md)

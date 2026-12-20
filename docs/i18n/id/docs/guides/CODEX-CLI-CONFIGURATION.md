@@ -471,7 +471,7 @@ Di dalam sesi interaktif:
 
 ## Tugas jangka panjang
 
-Dua default OmniRoute dapat secara diam-diam menyabotase sesi Codex CLI multi-jam. Pengaturan Codex CLI — juga tidak ada di sisi OmniRoute. Pengguna yang memigrasikan konfigurasi dari proksi upstream yang menyematkan akun dan menonaktifkan penghentian sementara sering kali menemukan keduanya dan menyimpulkan OmniRoute “tidak dapat mempertahankan sesi yang panjang.”
+Dua OmniRoute default dapat secara diam-diam menyabotase sesi Codex CLI multi-jam. Pengaturan Codex CLI — juga tidak ada di sisi OmniRoute. Pengguna yang memigrasikan konfigurasi dari proksi upstream yang menyematkan akun dan menonaktifkan penghentian sementara sering kali menemukan keduanya dan menyimpulkan OmniRoute “tidak dapat mempertahankan sesi yang panjang.”
 
 | Gejala                                                                             | Kemungkinan penyebabnya                                                    | Tombol                   |
 | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------ |
@@ -491,9 +491,11 @@ Diskusi terkait: [#7126](https://github.com/cheaper-inference/OmniRoute/discussi
 
 > Berganti nama menjadi #7274 dari Codex-only `codexSessionAffinityTtlMs`. Kunci lama masih diterima sebagai alias hanya-baca; konfigurasi baru harus menggunakan `sessionAffinityTtlMs`. Afinitas sekarang berlaku untuk** setiap** penyedia setelah TTL berada di atas `0`, tidak hanya Codex — lihat [`docs/architecture/RESILIENCE_GUIDE.md`](../architecture/RESILIENCE_GUIDE.md) → Sesi afinitas.
 
+> **Qoder dan penyedia lainnya.** Pengaturannya bersifat global dan pin disimpan per penyedia, jadi TTL di atas `0` juga menyimpan satu akun Qoder untuk satu sesi. OmniRoute mengambil kunci sesi dari header sesi (`x-session-id`, `x-codex-session-id`, `x-omniroute-session`, `x-claude-code-session-id`), dari isi (`metadata.session_id`, `conversation_id`, `session_id`, `prompt_cache_key`), atau dari hash pesan pengguna pertama. Dengan TTL di `0` (default), kombo dapat mengirim setiap giliran ke akun Qoder yang berbeda, dan giliran yang berpindah ke akun lain kehilangan cache prompt dari akun pertama. Pada transportasi PAT OmniRoute memulai proses `qodercli` baru untuk setiap permintaan, sehingga afinitas mempertahankan akun tetapi bukan sesi klien Qoder. Lihat [Qoder di Panduan Penyedia](../getting-started/PROVIDERS-GUIDE.md#qoder-choose-the-credential-transport).
+
 **Apa yang rusak jika tetap di 0**
 
-Setiap giliran percakapan Codex multi-putaran disalurkan secara independen oleh strategi kombo aktif dan dapat mendarat di a** akun yang berbeda per giliran** . Itu memutus kesinambungan sesi upstream/prompt-cache. OmniRoute hanya berkonsultasi dengan header sesi Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) dan bidang isi seperti `prompt_cache_key` / `session_id` ketika TTL lebih besar dari `0` (`extractSessionAffinityKey` di `src/sse/services/auth.ts`).
+Setiap putaran percakapan Codex multi-putaran disalurkan secara independen oleh strategi kombo aktif dan dapat mendarat di a** akun yang berbeda per giliran** . Itu memutus kesinambungan sesi upstream/prompt-cache. OmniRoute hanya berkonsultasi dengan header sesi Codex (`x-codex-session-id` / `x-session-id` / `x-omniroute-session`) dan bidang isi seperti `prompt_cache_key` / `session_id` ketika TTL lebih besar dari `0` (`extractSessionAffinityKey` di `src/sse/services/auth.ts`).
 
 **Direkomendasikan untuk tugas tunggal multi-jam**
 
@@ -513,7 +515,7 @@ Keikutsertaan ini disengaja: menonaktifkan afinitas akan mendukung penyeimbangan
 
 **Apa yang rusak pada defaultnya**
 
-Pergantian penalaran / alat Codex yang tetap diam selama lebih dari 10 menit** tidak ada bagian hulu yang nyata** ditutup paksa oleh pengawas menganggur SSE (`open-sse/utils/stream.ts`). Klien sering melihat koneksi terputus — yang cocok "berhenti secara otomatis tanpa pemberitahuan apa pun".
+Pergantian alat / penalaran Codex yang tetap diam selama lebih dari 10 menit** tidak ada bagian hulu yang nyata** ditutup paksa oleh pengawas menganggur SSE (`open-sse/utils/stream.ts`). Klien sering melihat koneksi terputus — yang cocok "berhenti secara otomatis tanpa pemberitahuan apa pun".
 
 Detail penting: SSE sintetis OmniRoute** detak jantung tidak diatur ulang** jam menganggur. Hanya potongan bodi upstream nyata yang memperbarui `lastChunkTime`. Model pendiam yang masih “berpikir” terlihat identik dengan model yang terhenti di hulu dari sudut pandang pengawas.
 
@@ -563,7 +565,7 @@ Membalik salah satu default secara global akan mengubah perilaku setiap klien da
 
 ### Mendiagnosis pemotongan menganggur
 
-Saat pengawas yang menganggur menyala, OmniRoute mencatat garis yang berbentuk seperti:
+Ketika pengawas yang menganggur menyala, OmniRoute mencatat garis yang berbentuk seperti:
 
 ```text
 [STREAM] Idle timeout: no data from codex for 600000ms (model: cx/gpt-5.5)

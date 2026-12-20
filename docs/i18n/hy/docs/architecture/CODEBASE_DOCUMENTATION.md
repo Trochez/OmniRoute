@@ -88,7 +88,7 @@ src/
 
 ### 3.1 `src/app/` — հավելվածի երթուղիչ
 
-Հավելվածի երթուղիչը բացահայտում է ինչպես UI ի վահանակը, այնպես էլ public/management HTTP API ը: Կա** ոչ մի գլոբալ միջին ծրագիր** — ընդհատումը կատարվում է յուրաքանչյուր երթուղու համար:
+Հավելվածի երթուղիչը ցուցադրում է ինչպես UI ի վահանակը, այնպես էլ public/management HTTP API ը: Կա** ոչ մի գլոբալ միջին ծրագիր** — ընդհատումը կատարվում է յուրաքանչյուր երթուղու համար:
 
 `src/app/` ներքո վերին մակարդակի հատվածներ.
 
@@ -202,7 +202,7 @@ src/app/api/services/
     └── logs/route.ts       GET  — SSE log tail (shared by all services)
 ```
 
-Համապատասխան վահանակ UI՝ `src/app/(dashboard)/dashboard/providers/services/` — երկու ներդիրով էջ (CLIProxyAPI + 9Router): Հակադարձ վստահված անձ 9 երթուղիչի ներդրված UI համար՝ `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
+Համապատասխան վահանակ UI. `src/app/(dashboard)/dashboard/providers/services/` — երկու ներդիրով էջ (CLIProxyAPI + 9Router): Հակադարձ վստահված անձ 9 երթուղիչի ներդրված UI համար՝ `src/app/(dashboard)/dashboard/providers/services/[name]/embed/[[...path]]/route.ts`
 
 Խորը սուզվել՝ `docs/frameworks/EMBEDDED-SERVICES.md`
 
@@ -282,7 +282,7 @@ Route → CORS preflight → Zod body validation → optional auth
 | `search/`         | `executeWebSearch.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `services/`       | Ներկառուցված ծառայությունների շրջանակ՝ `ServiceSupervisor.ts` (ընդհանուր մանկական գործընթացի վերահսկիչ՝ գործողության կողպեքով, օղակի բուֆեր, առողջության ստուգիչ), `bootstrap.ts` (գործընթացի մակարդակի գրանցում և ավտոմատ մեկնարկ), `registry.ts` (գործիք → վերահսկողի քարտեզ) `healthCheck.ts` `apiKey.ts` (AES-256-GCM բանալիների պահեստ), `modelSync.ts` (պարբերական մոդելի `installers/{ninerouter,cliproxy}.ts`), `ringBuffer.ts` (5 MB շրջանաձև տեղեկամատյան), (HTTP վստահված WebSocket ), `types.ts` `embedWsProxy.ts` Տես `docs/frameworks/EMBEDDED-SERVICES.md`                                                                                                                   |
 | `agentSkills/`    | Agent Skills կատալոգ + գեներատոր՝ `catalog.ts` (getCatalog/getSkillById/filterCatalog/computeCoverage), `generator.ts` (generateAgentSkills → գրում է `skills/{id}/SKILL.md`), `openapiParser.ts` (հանում է REST վերջնակետերը OpenAPI spec-ից), `cliRegistryParser.ts` (հանում է CLI ենթահրամանները bin/cli-registry ից), `schemas.ts` (Zod: AgentSkillSchema, SkillCoverageSchema, GenerateBodySchema, ListQuerySchema,AgentSkill, SkillCoverage, SkillMarkdown, GeneratorReport) `types.ts` Սպառվում է REST երթուղիներով (`/api/agent-skills/*`), MCP գործիքներով (`omniroute_agent_skills_*`) և A2A հմտության `list-capabilities`: Տես [AGENT-SKILLS.md](../frameworks/AGENT-SKILLS.md). |
-| `skills/`         | Հմտությունների շրջանակ՝ `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `custom.ts`, `hybrid.ts`, `builtins.ts`, `a2a.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`, գումարած `builtin/browser.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `skills/`         | Հմտությունների շրջանակ՝ `registry.ts`, `executor.ts`, `interception.ts`, `injection.ts`, `sandbox.ts`, `builtins.ts`, `providerSettings.ts`, `schemas.ts`, `skillssh.ts`, `types.ts`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `spend/`          | `batchWriter.ts` (գրելու հետևի բուֆեր)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `sync/`           | `bundle.ts`, `tokens.ts` (Cloud Sync)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `system/`         | Համակարգի մակարդակի օգնականներ                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -368,7 +368,7 @@ server/
 
 Բաժանվել կենտրոնացված ենթադիրեկտորիաների.
 
-- `constants/` — `providers.ts` (Zod-validated provider catalog), `models.ts`, `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`, `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`, `headers.ts`, `upstreamHeaders.ts` (denylist), `mcpScopes.ts`, `errorCodes.ts`, `publicApiRoutes.ts`, `batch.ts`, `batchEndpoints.ts`, `bodySize.ts`, `colors.ts`, `appConfig.ts`, `config.ts`, `sidebarVisibility.ts`, `visionBridgeDefaults.ts`.
+- `constants/` — `providers.ts` (Zod-վավերացված մատակարարների կատալոգ), `models.ts`, `modelSpecs.ts`, `modelCompat.ts`, `pricing.ts`, `cliTools.ts`, `cliCompatProviders.ts`, `routingStrategies.ts`, `comboConfigMode.ts`, `headers.ts`, `upstreamHeaders.ts` (ժխտվող), `mcpScopes.ts`, `errorCodes.ts` `publicApiRoutes.ts` `batch.ts`, zq, zq, zq, zq, zq, `batchEndpoints.ts`, `bodySize.ts`, `colors.ts`, `appConfig.ts`, zq, `config.ts`, `sidebarVisibility.ts`, `visionBridgeDefaults.ts`.
 - `validation/` — `schemas.ts` (~ 80 Zod schemas), `compressionConfigSchemas.ts`, `providerSchema.ts`, `settingsSchemas.ts`, `helpers.ts`.
 - `contracts/` — հանրային API պայմանագրերը առաքվել են npm:
 - `types/` — կիսվել TS տեսակներ.
@@ -406,7 +406,7 @@ open-sse/
 | `embeddings.ts`         | Ներդրումներ                                                                                         |
 | `imageGeneration.ts`    | Պատկերի գեներացիա                                                                                   |
 | `audioSpeech.ts`        | Տեքստ-խոսք                                                                                          |
-| `audioTranscription.ts` | Խոսք դեպի տեքստ                                                                                     |
+| `audioTranscription.ts` | Խոսք-տեքստ                                                                                          |
 | `videoGeneration.ts`    | Տեսանյութերի սերունդ                                                                                |
 | `musicGeneration.ts`    | Երաժշտության սերունդ                                                                                |
 | `rerank.ts`             | Վերադասակարգում                                                                                     |
@@ -419,7 +419,7 @@ open-sse/
 
 ### 4.2 `open-sse/executors/`
 
-170 վերին մակարդակի կատարող մոդուլ (`*.ts` մինուս `base.ts`, `index.ts` և թեստեր — `npm run check:docs-counts` ի հաշվառումը): Յուրաքանչյուր կատարողի դաս ընդլայնում է `BaseExecutor` (`base.ts`) ուղղակիորեն կամ `DefaultExecutor` կամ մեկ այլ կատարողի միջոցով; մնացած մոդուլները յուրաքանչյուր մատակարարի օգնականներ են (գործիքների սխեմաներ, fetch/TTS ադապտերներ, տարօրինակ մշակիչներ): Կատարողները ներառում են.
+170 վերին մակարդակի կատարող մոդուլներ (`*.ts` մինուս `base.ts`, `index.ts` և թեստեր — `npm run check:docs-counts` ի հաշվարկը): Յուրաքանչյուր կատարողի դաս ընդլայնում է `BaseExecutor` (`base.ts`) ուղղակիորեն կամ `DefaultExecutor` կամ մեկ այլ կատարողի միջոցով; մնացած մոդուլները յուրաքանչյուր մատակարարի օգնականներ են (գործիքների սխեմաներ, fetch/TTS ադապտերներ, տարօրինակ մշակիչներ): Կատարողները ներառում են.
 
 `antigravity`, `azure-openai`, `blackbox-web`, `cliproxyapi`, `chatgpt-web-codex`, `cloudflare-ai`, `codex`, `commandCode`, `cursor`, `default`, `devin-cli`, `muse-spark-web`, `nlpcloud`, `opencode`, `perplexity-web`, `petals`, `pollinations`, `qoder` `devin-desktop` `vertex` `claudeIdentity.ts` պլյուս (ընդհանուր) օգնական `index.ts`
 

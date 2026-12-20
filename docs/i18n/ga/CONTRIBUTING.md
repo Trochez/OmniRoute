@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Bain úsáid as Seiceáil Amach lena crann spleáchais féin le haghaidh suiteáil. Chun leagan npm CI a mheaitseáil, úsáid an bioráin i [config/ci/toolchain.json](config/ci/toolchain.json).
+Bain úsáid as Seiceáil Amach lena crann spleáchais féin le haghaidh suiteáil. Chun leagan npm CI a mheaitseáil, úsáid an bioráin i [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 ullmhaíonn `setup:dev` an Bun inrite faoi ghlas, fíoraíonn sé na hamanna rite dúchasacha suiteáilte, sioncronaíonn `.env`, agus suiteálann crúcaí Husky. Ullmhaigh an OpenCode inrite sula ritheann tú an tsraith chomhtháthaithe go háitiúil.
 
@@ -48,13 +48,13 @@ Rith `npm run env:sync` chun `.env` a chruthú ón teimpléad nó cuir iontrála
 
 Príomh-athróga le haghaidh forbartha:
 
-| Athróg                 | Réamhshocrú Forbartha    | Cur síos                           |
-| ---------------------- | ------------------------ | ---------------------------------- |
-| `PORT`                 | `20128`                  | Port freastalaí                    |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Bonn URL don aghaidh               |
-| `JWT_SECRET`           | (gineadh ag am tosaithe) | JWT síniú rúnda                    |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | An chéad phasfhocal logáil isteach |
-| `APP_LOG_LEVEL`        | `info`                   | Loga leibhéal briathra             |
+| Athróg                 | Réamhshocrú Forbartha    | Cur síos                                                                                                        |
+| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Port freastalaí                                                                                                 |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Bonn URL don aghaidh                                                                                            |
+| `JWT_SECRET`           | (gineadh ag am tosaithe) | JWT síniú rúnda                                                                                                 |
+| `INITIAL_PASSWORD`     | _(díshuiteáil)_          | Pasfhocal céad-tosaithe roghnach; fág gan socrú don draoi bordála (comhartha bootstrap aonuaire i logaí as-lúb) |
+| `APP_LOG_LEVEL`        | `info`                   | Loga leibhéal briathra                                                                                          |
 
 ### Socruithe Painéal
 
@@ -108,7 +108,7 @@ npm run build
 
 Glanann `npm run build:release` freisin an dá eolaire ar dtús agus scríobhann `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) mar fheighlí sláine imlonnaithe.
 
-Úsáideann `npm run build:contributor` próifíl tógála an inneall amháin. Stúnálann sé comhaid UI ar an deais go sealadach agus iad ag tógáil, coinníonn sé láimhseálaithe bealaigh API, agus athchóiríonn sé na comhaid bhunaidh tar éis an tógáil. Úsáid `npm run build` le haghaidh athruithe a théann i bhfeidhm ar an painéal UI nó le haghaidh bailíochtú scaoilte iomlán; níl próifíl an ranníocóra in ionad an leagan scaoilte.
+Úsáideann `npm run build:contributor` próifíl tógála an inneall amháin. Stúnálann sé comhaid UI ar an deais go sealadach agus é ag tógáil, coinníonn sé láimhseálaithe bealaigh API, agus athchóiríonn sé na comhaid bhunaidh tar éis an tógáil. Úsáid `npm run build` le haghaidh athruithe a théann i bhfeidhm ar an painéal UI nó le haghaidh bailíochtú scaoilte iomlán; níl próifíl an ranníocóra in ionad an leagan scaoilte.
 
 > **nóta imscaradh VPS :** níl aon athrú ar an gcianeolaire íomhá `/usr/lib/node_modules/omniroute/app/`. Déanann na scileanna imscaradh inneachar `dist/` a shioncronú isteach ann. Níor athraíodh ach an cosán aschuir tógála in-repo (`app/` → `dist/`).
 
@@ -425,7 +425,7 @@ Scríobh tástálacha aonaid in `tests/unit/` a chlúdaíonn, ar a laghad:
 - [ ] Freagraí earráide seolta trí `buildErrorBody()` / `sanitizeErrorMessage()` — gan aon rianta amhchruaiche i gcorp na bhfreagraí (féach [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Orduithe blaoisce (`exec` / `spawn`) a chuireann luachanna ama rite ar aghaidh trí `env`, ní trí idirshuíomh teaghrán
 - [ ] Gach ionchur bailíochtaithe le scéimeanna Zod
-- [ ] **Blúire** den loga athruithe curtha leis faoi `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` le haghaidh athruithe atá infheicthe ag úsáideoirí (féach [`changelog.d/README.md`](./changelog.d/README.md)) — ná cuir `CHANGELOG.md` in eagar go díreach; déantar na blúirí a chomhiomlánú tráth an eisiúna agus ní bhíonn coinbhleacht eatarthu riamh i measc PRanna
+- [ ] **Blúire** den loga athruithe curtha leis faoi `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` le haghaidh athruithe atá infheicthe ag úsáideoirí (féach [`changelog.d/README.md`](../../../changelog.d/README.md)) — ná cuir `CHANGELOG.md` in eagar go díreach; déantar na blúirí a chomhiomlánú tráth an eisiúna agus ní bhíonn coinbhleacht eatarthu riamh i measc PRanna
 - [ ] Doiciméadacht nuashonraithe (más infheidhme)
 - [ ] Gan aon fholáirimh nua CodeQL / Secret-Scanning oscailte, nó gach ceann acu diúltaithe le bonn cirt teicniúil a thagraíonn don doiciméad ábhartha in `docs/security/`
 - [ ] Bealaí a sceitheann próisis mhac (`/api/mcp/`, `/api/cli-tools/runtime/`) aicmithe mar `isLocalOnlyPath()` in `src/server/authz/routeGuard.ts` — féach [Riail Dhocht #15](docs/security/ROUTE_GUARD_TIERS.md)

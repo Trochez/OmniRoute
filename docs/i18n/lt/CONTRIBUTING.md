@@ -20,7 +20,7 @@ aprėptimi ir suderinimo veiksmais.
 - **Node.js** `>=22.22.2 <23` arba `>=24.0.0 <27` (rekomenduojama: 24 LTS)
 - **npm** 10 +
 
-> **Windows su 24 mazgu:** naudokite dabartinį 24 LTS pataisos leidimą (bent 24.20.0). Ankstesni leidimai gali nutrūkti po sėkmingų bandymų, kai `--test-force-exit` uždaro procesą. Node's [Windows libuv fix](https://github.com/nodejs/node/pull/61999) sprendžia šią vykdymo laiko gedimą; palikite įjungtus bandymo teiginius ir bėgiko išėjimo patikras.
+> **Windows su 24 mazgu:** naudokite dabartinį 24 LTS pataisų leidimą (bent 24.20.0). Ankstesni leidimai gali nutrūkti po sėkmingų bandymų, kai `--test-force-exit` uždaro procesą. Mazgo [Windows libuv pataisa](https://github.com/nodejs/node/pull/61999) pašalina šią vykdymo laiko gedimą; palikite įjungtus bandymo teiginius ir bėgiko išėjimo patikras.
 
 - **Git**
 
@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Diegimui naudokite kasą su savo priklausomybės medžiu. Kad atitiktumėte CI npm versiją, naudokite [config/ci/toolchain.json](config/ci/toolchain.json) esantį kaištį.
+Diegimui naudokite kasą su savo priklausomybės medžiu. Kad atitiktumėte CI npm versiją, naudokite [config/ci/toolchain.json](../../../config/ci/toolchain.json) esantį kaištį.
 
 `setup:dev` paruošia užrakintą Bun vykdomąjį failą, patikrina įdiegtas vietines vykdymo vietas, sinchronizuoja `.env` ir įdiegia Husky kabliukus. Prieš paleisdami integravimo rinkinį vietoje, paruoškite vykdomąjį failą OpenCode.
 
@@ -48,13 +48,13 @@ Paleiskite `npm run env:sync`, kad sukurtumėte `.env` iš šablono arba pridėt
 
 Pagrindiniai plėtros kintamieji:
 
-| Kintamasis             | Plėtros numatytoji vertė  | Aprašymas                         |
-| ---------------------- | ------------------------- | --------------------------------- |
-| `PORT`                 | `20128`                   | Serverio prievadas                |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Bazinė URL priekinei daliai       |
-| `JWT_SECRET`           | (sugeneruota paleidžiant) | JWT pasirašymo paslaptis          |
-| `INITIAL_PASSWORD`     | `CHANGEME`                | Pirmasis prisijungimo slaptažodis |
-| `APP_LOG_LEVEL`        | `info`                    | Žurnalo žodiškumo lygis           |
+| Kintamasis             | Plėtros numatytoji vertė  | Aprašymas                                                                                                                                       |
+| ---------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                   | Serverio prievadas                                                                                                                              |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Bazinė URL priekinei daliai                                                                                                                     |
+| `JWT_SECRET`           | (sugeneruota paleidžiant) | JWT pasirašymo paslaptis                                                                                                                        |
+| `INITIAL_PASSWORD`     | _(nustatyta)_             | Neprivalomas pirmojo įkrovos slaptažodis; palikite nenustatytą prisijungimo vedliui (vienkartinis įkrovos prieigos raktas žurnaluose be kilpos) |
+| `APP_LOG_LEVEL`        | `info`                    | Žurnalo žodiškumo lygis                                                                                                                         |
 
 ### Prietaisų skydelio nustatymai
 
@@ -106,9 +106,9 @@ npm run build
        └─ output: dist/                   (server.js, .next/static/, public/, node_modules/)
 ```
 
-`npm run build:release` papildomai pirmiausia išvalo abu katalogus ir įrašo `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) kaip diegimo vientisumo kontrolinį.
+`npm run build:release` papildomai pirmiausia išvalo abu katalogus ir įrašo `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) kaip diegimo vientisumo sargybinį.
 
-`npm run build:contributor` naudoja tik backend kūrimo profilį. Kuriant jis laikinai išjungia prietaisų skydelio UI failus, išlaiko API maršrutų tvarkykles ir atkuria originalius failus po kūrimo. Naudokite `npm run build` pakeitimams, turintiems įtakos prietaisų skydeliui UI, arba visiškam leidimo patvirtinimui; bendraautorio profilis nepakeičia leidimo versijos.
+`npm run build:contributor` naudoja tik backend kūrimo profilį. Kuriant jis laikinai išjungia prietaisų skydelio UI failus, išlaiko API maršrutų tvarkykles ir atkuria pradinius failus po kūrimo. Naudokite `npm run build` pakeitimams, turintiems įtakos prietaisų skydeliui UI, arba visiškam leidimo patvirtinimui; bendraautorio profilis nepakeičia leidimo versijos.
 
 > **VPS deploy pastaba:** nuotolinio vaizdo katalogas `/usr/lib/node_modules/omniroute/app/` nepakitęs. Diegimo įgūdžiai į jį sinchronizuoja `dist/` turinį. Perkeltas tik in-repo kūrimo išvesties kelias (`app/` → `dist/`).
 
@@ -425,7 +425,7 @@ Parašykite vienetinius testus kataloge `tests/unit/`, kurie apimtų bent:
 - [ ] Klaidų atsakymai nukreipiami per `buildErrorBody()` / `sanitizeErrorMessage()` — atsakymo elementuose nėra neapdorotų krūvos pėdsakų (žr. [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Apvalkalo komandos (`exec` / `spawn`) perduoda vykdymo reikšmes per `env`, o ne per eilutės interpoliaciją
 - [ ] Visi įėjimai patvirtinti naudojant Zod schemas
-- [ ] Pakeitimų žurnalas** fragmentas** įtraukta į `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md`, kad būtų atlikti vartotojui skirti pakeitimai (žr. [`changelog.d/README.md`](./changelog.d/README.md) ) — do** ne** tiesiogiai redaguoti `CHANGELOG.md` ; fragmentai yra sujungiami išleidimo metu ir niekada neprieštarauja PRs
+- [ ] Pakeitimų žurnalas** fragmentas** įtraukta į `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md`, kad būtų atlikti vartotojui skirti pakeitimai (žr. [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** ne** tiesiogiai redaguoti `CHANGELOG.md` ; fragmentai yra sujungiami išleidimo metu ir niekada neprieštarauja PRs
 - [ ] Atnaujinta dokumentacija (jei taikoma)
 - [ ] Nauji CodeQL / slapto nuskaitymo įspėjimai neatidaryti arba atmesti su techniniu pagrindimu, nurodant atitinkamą `docs/security/` dokumentą
 - [ ] Maršrutai , kurie sukuria antrinius procesus (`/api/mcp/`, `/api/cli-tools/runtime/`) klasifikuojamus kaip `isLocalOnlyPath()` `src/server/authz/routeGuard.ts` — žr. [griežtą taisyklę #15](docs/security/ROUTE_GUARD_TIERS.md)

@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Lo ibi isanwo pẹlu igi igbẹkẹle tirẹ fun fifi sori ẹrọ. Lati baramu ẹya CI's npm, lo pin ni [config/ci/toolchain.json](config/ci/toolchain.json).
+Lo ibi isanwo pẹlu igi igbẹkẹle tirẹ fun fifi sori ẹrọ. Lati baramu ẹya CI's npm, lo pin ni [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` ngbaradi iṣẹ ṣiṣe Bun ti o ni titiipa, ṣe idaniloju awọn akoko asiko ti a fi sori ẹrọ, `.env` muṣiṣẹpọ, ati fi awọn iwọkọ Husky sori ẹrọ. Ṣetan iṣẹ ṣiṣe OpenCode ṣaaju ṣiṣe suite iṣọpọ ni agbegbe.
 
@@ -48,13 +48,13 @@ npm run test:integration
 
 Awọn oniyipada pataki fun idagbasoke:
 
-| Ayípadà                | Aiyipada idagbasoke      | Apejuwe              |
-| ---------------------- | ------------------------ | -------------------- |
-| `PORT`                 | `20128`                  | Ibudo olupin         |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Ipilẹ URL fun iwaju  |
-| `JWT_SECRET`           | (ti ipilẹṣẹ ni ibẹrẹ)    | JWT wíwọlé ìkọkọ     |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Ọrọ igbaniwọle akọkọ |
-| `APP_LOG_LEVEL`        | `info`                   | Wọle ipele ọrọ sisọ  |
+| Ayípadà                | Aiyipada idagbasoke      | Apejuwe                                                                                                                              |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                 | `20128`                  | Ibudo olupin                                                                                                                         |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Ipilẹ URL fun iwaju                                                                                                                  |
+| `JWT_SECRET`           | (ti ipilẹṣẹ ni ibẹrẹ)    | JWT wíwọlé ìkọkọ                                                                                                                     |
+| `INITIAL_PASSWORD`     | _(a ko ṣeto)_            | Iyan akọkọ-bata ọrọigbaniwọle; fi silẹ aiṣedeede fun oluṣeto lori wiwọ (àmi bootstrap-ọkan-ọkan ninu awọn iforukọsilẹ pipa-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Wọle ipele ọrọ sisọ                                                                                                                  |
 
 ### Awọn Eto Dasibodu
 
@@ -425,7 +425,7 @@ Kọ àwọn unit test sínú `tests/unit/` tí yóò kéré tán bo:
 - [ ] Àwọn ìdáhùn àṣìṣe ń gba `buildErrorBody()` / `sanitizeErrorMessage()` kọjá — kò sí àwọn stack trace aise nínú ara ìdáhùn (wo [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Àwọn àṣẹ shell (`exec` / `spawn`) ń fi àwọn iye runtime ránṣẹ́ nípasẹ̀ `env`, kì í ṣe nípasẹ̀ ìṣọ̀kan ọ̀rọ̀
 - [ ] Gbogbo àwọn input ni a fìdí rẹ̀ múlẹ̀ pẹ̀lú àwọn schema Zod
-- [ ] A ti ṣàfikún **àjákù** changelog sí abẹ́ `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` fún àwọn ìyípadà tí àwọn aṣàmúlò lè rí (wo [`changelog.d/README.md`](./changelog.d/README.md)) — **má ṣe** ṣàtúnṣe `CHANGELOG.md` ní tààrà; a máa ń kó àwọn àjákù jọ ní àkókò ìtújáde, wọn kì í sì í forí gbárí láàárín àwọn PR
+- [ ] A ti ṣàfikún **àjákù** changelog sí abẹ́ `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` fún àwọn ìyípadà tí àwọn aṣàmúlò lè rí (wo [`changelog.d/README.md`](../../../changelog.d/README.md)) — **má ṣe** ṣàtúnṣe `CHANGELOG.md` ní tààrà; a máa ń kó àwọn àjákù jọ ní àkókò ìtújáde, wọn kì í sì í forí gbárí láàárín àwọn PR
 - [ ] A ti mú àwọn ìwé àlàyé dọ́gba (bí ó bá yẹ)
 - [ ] Kò sí ìkìlọ̀ CodeQL / Secret-Scanning tuntun tí a ṣí, tàbí a ti kọ ọ̀kọ̀ọ̀kan sílẹ̀ pẹ̀lú ìdáláre ìmọ̀ ẹ̀rọ tí ó tọ́ka sí ìwé `docs/security/` tó yẹ
 - [ ] Àwọn route tí ń dá child process sílẹ̀ (`/api/mcp/`, `/api/cli-tools/runtime/`) ni a pín sí `isLocalOnlyPath()` nínú `src/server/authz/routeGuard.ts` — wo [Òfin Líle #15](docs/security/ROUTE_GUARD_TIERS.md)

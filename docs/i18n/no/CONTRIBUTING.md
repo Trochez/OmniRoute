@@ -15,7 +15,7 @@ Thank you for your interest in contributing! This guide covers everything you ne
 - **Node.js** `>=22.22.2 <23` eller `>=24.0.0 <27` (anbefalt: 24 LTS)
 - **npm** 10 +
 
-> **Windows med node 24:** bruk gjeldende 24 LTS patch-utgivelse (minst 24.20.0). Tidligere utgivelser kan avbryte etter vellykkede tester når `--test-force-exit` lukker prosessen. Nodes [Windows libuv-fix](https://github.com/nodejs/node/pull/61999) adresserer dette kjøretidskrasj; hold testpåstandene og løperutgangskontrollene aktivert.
+> **Windows med node 24:** bruk gjeldende 24 LTS patch-utgivelse (minst 24.20.0). Tidligere utgivelser kan avbryte etter vellykkede tester når `--test-force-exit` lukker prosessen. Nodes [Windows libuv-fiks](https://github.com/nodejs/node/pull/61999) adresserer dette kjøretidskrasj; hold testpåstandene og løperutgangskontrollene aktivert.
 
 - **Git**
 
@@ -28,9 +28,9 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Bruk en kasse med eget avhengighetstre for installasjon. For å matche CI npm-versjon, bruk pinnen i [config/ci/toolchain.json](config/ci/toolchain.json).
+Bruk en kasse med eget avhengighetstre for installasjon. For å matche CI npm-versjon, bruk pinnen i [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
-`setup:dev` klargjør den låste kjørbare Bun -filen, verifiserer de installerte opprinnelige kjøretidene, synkroniserer `.env` og installerer Husky-hooks. Klargjør OpenCode kjørbar før du kjører integrasjonspakken lokalt.
+`setup:dev` klargjør den låste kjørbare Bun -filen, verifiserer de installerte opprinnelige kjøretidene, synkroniserer `.env` og installerer Husky-hooks. Forbered OpenCode kjørbar før du kjører integrasjonspakken lokalt.
 
 ```bash
 node scripts/ci/prepare-install-scripts.mjs --profile opencode-integration
@@ -43,17 +43,17 @@ Kjør `npm run env:sync` for å lage `.env` fra malen eller legg til manglende o
 
 Nøkkelvariabler for utvikling:
 
-| Variabel               | Utviklingsstandard       | Beskrivelse               |
-| ---------------------- | ------------------------ | ------------------------- |
-| `PORT`                 | `20128`                  | Serverport                |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL for frontend     |
-| `JWT_SECRET`           | (generert ved oppstart)  | JWT signeringshemmelighet |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Første påloggingspassord  |
-| `APP_LOG_LEVEL`        | `info`                   | Logg detaljeringsnivå     |
+| Variabel               | Utviklingsstandard       | Beskrivelse                                                                                                                        |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Serverport                                                                                                                         |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL for frontend                                                                                                              |
+| `JWT_SECRET`           | (generert ved oppstart)  | JWT signeringshemmelighet                                                                                                          |
+| `INITIAL_PASSWORD`     | _(uaktivert)_            | Valgfritt passord for første oppstart; la være uaktivert for onboarding-veiviseren (engangs bootstrap-token i logger off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Logg detaljeringsnivå                                                                                                              |
 
 ### Dashboard-innstillinger
 
-Dashbordet gir UI -vekslere for funksjoner som også kan konfigureres via miljøvariabler:
+Dashbordet har UI -vekslere for funksjoner som også kan konfigureres via miljøvariabler:
 
 | Angi plassering          | Veksle              | Beskrivelse                                  |
 | ------------------------ | ------------------- | -------------------------------------------- |
@@ -82,7 +82,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-Bidragsyterbygget utfører kun kompileringsvalidering: den setter ikke sammen den frittstående distribusjonen eller bygger valgfrie native emballasjeelementer. Bruk den vanlige produksjonsbyggingen når du trenger å validere pakken som kan sendes.
+Bidragsyterbygget utfører kun kompileringsvalidering: den setter ikke sammen den frittstående distribusjonen eller bygger valgfrie native emballasje-elementer. Bruk den vanlige produksjonsbyggingen når du trenger å validere pakken som kan sendes.
 
 ### Bygg utdataoppsett
 
@@ -103,7 +103,7 @@ npm run build
 
 `npm run build:release` renser i tillegg begge katalogene først og skriver `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) som en distribusjonsintegritetsvakt.
 
-`npm run build:contributor` bruker byggeprofilen kun for backend. Den stopper midlertidig UI filer på dashbord mens du bygger, beholder API rutebehandlere og gjenoppretter de originale filene etter byggingen. Bruk `npm run build` for endringer som påvirker dashbordet UI eller for full utgivelsesvalidering; bidragsyterprofilen er ikke en erstatning for utgivelsesbygget.
+`npm run build:contributor` bruker byggeprofilen for kun backend. Den stopper midlertidig UI filer på dashbord mens du bygger, beholder API rutebehandlere og gjenoppretter de originale filene etter byggingen. Bruk `npm run build` for endringer som påvirker dashbordet UI eller for full utgivelsesvalidering; bidragsyterprofilen er ikke en erstatning for utgivelsesbygget.
 
 > **VPS distribusjonsmerknad:** den eksterne bildekatalogen `/usr/lib/node_modules/omniroute/app/` er uendret. Deploy skills rsync innholdet av `dist/` inn i det. Bare in-repo build-utdatabanen ble flyttet (`app/` → `dist/`).
 
@@ -420,7 +420,7 @@ Skriv enhetstester i `tests/unit/` som minst dekker:
 - [ ] Feilsvar ruter gjennom `buildErrorBody()` / `sanitizeErrorMessage()` — ingen rå stabelspor i responslegemer (se [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Shell-kommandoer (`exec` / `spawn`) sender kjøretidsverdier via `env`, ikke via strenginterpolasjon
 - [ ] Alle innganger validert med Zod skjemaer
-- [ ] Endringslogg** fragment** lagt til under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` for brukervendte endringer (se [`changelog.d/README.md`](./changelog.d/README.md) ) — do** ikke** rediger `CHANGELOG.md` direkte; fragmenter aggregeres ved utgivelsestidspunktet og kommer aldri i konflikt mellom PRs
+- [ ] Endringslogg** fragment** lagt til under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` for brukervendte endringer (se [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** ikke** rediger `CHANGELOG.md` direkte; fragmenter aggregeres ved utgivelsestidspunktet og kommer aldri i konflikt mellom PRs
 - [ ] Dokumentasjon oppdatert (hvis aktuelt)
 - [ ] Ingen nye CodeQL / Secret-Scanning-varsler åpnet, eller hver enkelt avvist med teknisk begrunnelse med henvisning til det relevante `docs/security/` dokumentet
 - [ ] Ruter som skaper barneprosesser (`/api/mcp/`, `/api/cli-tools/runtime/`) klassifisert som `isLocalOnlyPath()` i `src/server/authz/routeGuard.ts` — se [Hard Rule #15](docs/security/ROUTE_GUARD_TIERS.md)

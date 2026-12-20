@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Instalēšanai izmantojiet kasi ar savu atkarības koku. Lai atbilstu CI npm versijai, izmantojiet [config/ci/toolchain.json](config/ci/toolchain.json) tapu.
+Instalēšanai izmantojiet kasi ar savu atkarības koku. Lai atbilstu CI npm versijai, izmantojiet [config/ci/toolchain.json](../../../config/ci/toolchain.json) tapu.
 
 `setup:dev` sagatavo bloķēto Bun izpildāmo failu, pārbauda instalētos vietējos izpildlaikus, sinhronizē `.env` un instalē Husky āķus. Sagatavojiet OpenCode izpildāmo failu pirms integrācijas komplekta lokālas palaišanas.
 
@@ -48,17 +48,17 @@ Palaidiet `npm run env:sync`, lai izveidotu `.env` no veidnes vai pievienotu tr�
 
 Galvenie attīstības mainīgie:
 
-| Mainīgs                | Izstrādes noklusējums        | Apraksts                      |
-| ---------------------- | ---------------------------- | ----------------------------- |
-| `PORT`                 | `20128`                      | Servera ports                 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Pamata URL priekšgalam        |
-| `JWT_SECRET`           | (ģenerēts startēšanas laikā) | JWT parakstīšanas noslēpums   |
-| `INITIAL_PASSWORD`     | `CHANGEME`                   | Pirmā pieteikšanās parole     |
-| `APP_LOG_LEVEL`        | `info`                       | Žurnāla daudzveidības līmenis |
+| Mainīgs                | Izstrādes noklusējums        | Apraksts                                                                                                                     |
+| ---------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                      | Servera ports                                                                                                                |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Pamata URL priekšgalam                                                                                                       |
+| `JWT_SECRET`           | (ģenerēts startēšanas laikā) | JWT parakstīšanas noslēpums                                                                                                  |
+| `INITIAL_PASSWORD`     | _(atiestatīts)_              | Izvēles pirmās palaišanas parole; atstājiet neiestatītu ievades vednim (vienreizēja sāknēšanas pilnvara žurnālos bez cilpas) |
+| `APP_LOG_LEVEL`        | `info`                       | Žurnāla daudzveidības līmenis                                                                                                |
 
 ### Informācijas paneļa iestatījumi
 
-Informācijas panelis nodrošina UI pārslēgšanu funkcijām, kuras var konfigurēt arī, izmantojot vides mainīgos:
+Informācijas panelis nodrošina UI pārslēgšanu funkcijām, kuras var arī konfigurēt, izmantojot vides mainīgos:
 
 | Atrašanās vietas iestatīšana | Pārslēgt            | Apraksts                                         |
 | ---------------------------- | ------------------- | ------------------------------------------------ |
@@ -87,7 +87,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-Līdzautora būvējums veic tikai kompilēšanas validāciju: tā nemontē atsevišķu izplatīšanu vai neveido izvēles vietējā iepakojuma līdzekļus. Izmantojiet parasto ražošanas versiju, ja nepieciešams apstiprināt nosūtāmo komplektu.
+Līdzautora būvējums veic tikai kompilēšanas apstiprināšanu: tā nemontē atsevišķu izplatīšanu vai neveido izvēles vietējā iepakojuma līdzekļus. Izmantojiet parasto ražošanas versiju, ja nepieciešams apstiprināt nosūtāmo komplektu.
 
 ### Veidot izvades izkārtojumu
 
@@ -110,7 +110,7 @@ npm run build
 
 `npm run build:contributor` izmanto tikai aizmugursistēmas veidošanas profilu. Veidošanas laikā tas īslaicīgi aptur informācijas paneļa UI failus, saglabā API maršruta apstrādātājus un atjauno sākotnējos failus pēc izveides. Izmantojiet `npm run build`, lai veiktu izmaiņas, kas ietekmē informācijas paneli UI, vai pilnīgai laidiena validācijai; līdzautora profils neaizstāj laidiena būvējumu.
 
-> **VPS izvietošanas piezīme:** attālais attēlu direktorijs `/usr/lib/node_modules/omniroute/app/` nav mainīts. Izvietošanas prasmes rsync tajā `dist/` saturu. Pārvietots tikai repo būves izvades ceļš (`app/` → `dist/`).
+> **VPS izvietošanas piezīme:** attālais attēlu direktorijs `/usr/lib/node_modules/omniroute/app/` nav mainīts. Izvietošanas prasmes rsync tajā `dist/` saturu. Tika pārvietots tikai repo būvējuma izvades ceļš (`app/` → `dist/`).
 
 Noklusējuma URLs:
 
@@ -420,7 +420,7 @@ Uzrakstiet vienību testus direktorijā `tests/unit/`, kas aptver vismaz:
 - [ ] Kļūdu atbildes virzās caur `buildErrorBody()` / `sanitizeErrorMessage()` — atbildes ķermeņos nav neapstrādātas steka pēdas (skatiet [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Shell komandas (`exec` / `spawn`) nodod izpildlaika vērtības , izmantojot `env`, nevis virknes interpolāciju
 - [ ] Visas ievades ir apstiprinātas ar Zod shēmām
-- [ ] Izmaiņu žurnāls** fragments** pievienots zem `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` lietotājam paredzētām izmaiņām (sk. [`changelog.d/README.md`](./changelog.d/README.md) ) — do** nē** rediģēt `CHANGELOG.md` tieši; fragmenti tiek apkopoti izlaišanas laikā un nekad nav pretrunā starp PRs
+- [ ] Izmaiņu žurnāls** fragments** pievienots zem `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` lietotājam paredzētām izmaiņām (sk. [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** nē** rediģēt `CHANGELOG.md` tieši; fragmenti tiek apkopoti izlaišanas laikā un nekad nav pretrunā starp PRs
 - [ ] Dokumentācija atjaunināta (ja piemērojama)
 - [ ] Nav atvērts neviens jauns CodeQL /Slepenās meklēšanas brīdinājums vai katrs no tiem ir noraidīts ar tehnisku pamatojumu, atsaucoties uz attiecīgo `docs/security/` dokumentu
 - [ ] Maršruti , kas rada bērnu procesus (`/api/mcp/`, `/api/cli-tools/runtime/`) , kas klasificēti kā `isLocalOnlyPath()` in `src/server/authz/routeGuard.ts` — skatiet [cieto noteikumu #15](docs/security/ROUTE_GUARD_TIERS.md)

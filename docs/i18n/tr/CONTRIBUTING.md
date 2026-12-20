@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Kurulum için kendi bağımlılık ağacına sahip bir ödeme kullanın. CI npm sürümünü eşleştirmek için [config/ci/toolchain.json](config/ci/toolchain.json) pini kullanın.
+Kurulum için kendi bağımlılık ağacına sahip bir ödeme kullanın. CI npm sürümünü eşleştirmek için [config/ci/toolchain.json](../../../config/ci/toolchain.json) pini kullanın.
 
 `setup:dev` kilitli Bun yürütülebilir dosyasını hazırlar, kurulu yerel çalışma zamanlarını doğrular, `.env` senkronize eder ve Husky kancalarını yükler. Entegrasyon paketini yerel olarak çalıştırmadan önce OpenCode yürütülebilir dosyasını hazırlayın.
 
@@ -48,17 +48,17 @@ npm run test:integration
 
 Gelişim için temel değişkenler:
 
-| Değişken               | Geliştirme Varsayılanı    | Tanım                   |
-| ---------------------- | ------------------------- | ----------------------- |
-| `PORT`                 | `20128`                   | Sunucu bağlantı noktası |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Ön uç için temel URL    |
-| `JWT_SECRET`           | (başlangıçta oluşturulur) | JWT imzalama sırrı      |
-| `INITIAL_PASSWORD`     | `CHANGEME`                | İlk giriş şifresi       |
-| `APP_LOG_LEVEL`        | `info`                    | Günlük ayrıntı düzeyi   |
+| Değişken               | Geliştirme Varsayılanı    | Tanım                                                                                                                                       |
+| ---------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                   | Sunucu bağlantı noktası                                                                                                                     |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Ön uç için temel URL                                                                                                                        |
+| `JWT_SECRET`           | (başlangıçta oluşturulur) | JWT imzalama sırrı                                                                                                                          |
+| `INITIAL_PASSWORD`     | _(ayarlanmadı)_           | İsteğe bağlı ilk açılış şifresi; katılım sihirbazı için ayarlanmadan bırakın (geri döngü dışı günlüklerde tek seferlik önyükleme belirteci) |
+| `APP_LOG_LEVEL`        | `info`                    | Günlük ayrıntı düzeyi                                                                                                                       |
 
 ### Kontrol Paneli Ayarları
 
-Kontrol paneli, ortam değişkenleri aracılığıyla da yapılandırılabilen özellikler için UI geçişleri sağlar:
+Kontrol paneli, ortam değişkenleri yoluyla da yapılandırılabilen özellikler için UI geçişleri sağlar:
 
 | Konumu Ayarlama    | Değiştir                 | Tanım                                              |
 | ------------------ | ------------------------ | -------------------------------------------------- |
@@ -108,7 +108,7 @@ npm run build
 
 `npm run build:release` ayrıca öncelikle her iki dizini de temizler ve dağıtım bütünlüğü bekçisi olarak `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) yazar.
 
-`npm run build:contributor` yalnızca arka uç derleme profilini kullanır. Oluşturma sırasında pano UI dosyalarını geçici olarak durdurur, API rota işleyicilerini korur ve derlemeden sonra orijinal dosyaları geri yükler. Kontrol paneli UI etkileyen değişiklikler veya tam sürüm doğrulaması için `npm run build` kullanın; Katkıda bulunan profili sürüm yapısının yerine geçmez.
+`npm run build:contributor` yalnızca arka uç derleme profilini kullanır. Oluşturma sırasında pano UI dosyalarını geçici olarak durdurur, API rota işleyicilerini korur ve derlemeden sonra orijinal dosyaları geri yükler. Kontrol paneli UI etkileyen değişiklikler veya tam sürüm doğrulaması için `npm run build` kullanın; Katkıda bulunan profili sürüm yapısının yerini almaz.
 
 > **VPS dağıtım notu:** uzak görüntü dizini `/usr/lib/node_modules/omniroute/app/` değişmedi. Dağıtım becerileri, `dist/` içeriğini onunla senkronize eder. Yalnızca depo içi derleme çıktı yolu taşındı (`app/` → `dist/`).
 
@@ -420,7 +420,7 @@ Model tanımlarını `open-sse/config/providerRegistry.ts` dosyasına ekleyin.
 - [ ] Hata yanıtları `buildErrorBody()` / `sanitizeErrorMessage()` üzerinden yönlendiriliyor — yanıt gövdelerinde işlenmemiş yığın izleri yok (bkz. [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Kabuk komutları (`exec` / `spawn`), çalışma zamanı değerlerini dize interpolasyonu yoluyla değil `env` aracılığıyla iletiyor
 - [ ] Tüm girdiler Zod şemalarıyla doğrulandı
-- [ ] Kullanıcıya yönelik değişiklikler için `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` altında değişiklik günlüğü **parçası** eklendi (bkz. [`changelog.d/README.md`](./changelog.d/README.md)) — `CHANGELOG.md` dosyasını doğrudan düzenlemeyin; parçalar sürüm yayımlanırken birleştirilir ve PR'lar arasında hiçbir zaman çakışmaz
+- [ ] Kullanıcıya yönelik değişiklikler için `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` altında değişiklik günlüğü **parçası** eklendi (bkz. [`changelog.d/README.md`](../../../changelog.d/README.md)) — `CHANGELOG.md` dosyasını doğrudan düzenlemeyin; parçalar sürüm yayımlanırken birleştirilir ve PR'lar arasında hiçbir zaman çakışmaz
 - [ ] Dokümantasyon güncellendi (uygunsa)
 - [ ] Yeni CodeQL / Secret-Scanning uyarısı açılmadı veya her biri ilgili `docs/security/` belgesine atıfta bulunan teknik bir gerekçeyle reddedildi
 - [ ] Alt süreç başlatan rotalar (`/api/mcp/`, `/api/cli-tools/runtime/`), `src/server/authz/routeGuard.ts` içindeki `isLocalOnlyPath()` kapsamında sınıflandırıldı — bkz. [Kesin Kural #15](docs/security/ROUTE_GUARD_TIERS.md)

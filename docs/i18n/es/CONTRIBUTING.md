@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Utilice una caja con su propio árbol de dependencias para la instalación. Para hacer coincidir la versión npm de CI, use el pin en [config/ci/toolchain.json](config/ci/toolchain.json).
+Utilice una caja con su propio árbol de dependencias para la instalación. Para hacer coincidir la versión npm de CI, use el pin en [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` prepara el ejecutable Bun bloqueado, verifica los tiempos de ejecución nativos instalados, sincroniza `.env` e instala enlaces Husky. Prepare el ejecutable OpenCode antes de ejecutar el paquete de integración localmente.
 
@@ -43,13 +43,13 @@ Ejecute `npm run env:sync` para crear `.env` a partir de la plantilla o agregue 
 
 Variables claves para el desarrollo:
 
-| Variable               | Predeterminado de desarrollo | Descripción                            |
-| ---------------------- | ---------------------------- | -------------------------------------- |
-| `PORT`                 | `20128`                      | Puerto del servidor                    |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Base URL para frontend                 |
-| `JWT_SECRET`           | (generado al inicio)         | secreto de firma de JWT                |
-| `INITIAL_PASSWORD`     | `CHANGEME`                   | Primera contraseña de inicio de sesión |
-| `APP_LOG_LEVEL`        | `info`                       | Nivel de detalle del registro          |
+| Variable               | Predeterminado de desarrollo | Descripción                                                                                                                                                          |
+| ---------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                      | Puerto del servidor                                                                                                                                                  |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Base URL para frontend                                                                                                                                               |
+| `JWT_SECRET`           | (generado al inicio)         | secreto de firma de JWT                                                                                                                                              |
+| `INITIAL_PASSWORD`     | _(desarmado)_                | Contraseña de primer arranque opcional; dejar sin configurar para el asistente de incorporación (token de arranque único en los registros fuera del bucle invertido) |
+| `APP_LOG_LEVEL`        | `info`                       | Nivel de detalle del registro                                                                                                                                        |
 
 ### Configuración del panel
 
@@ -420,7 +420,7 @@ Escribe pruebas unitarias en `tests/unit/` que cubran, como mínimo:
 - [ ] Las respuestas de error se enrutan a través de `buildErrorBody()` / `sanitizeErrorMessage()` — sin rastros de pila sin procesar en los cuerpos de las respuestas (consulte [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Los comandos de Shell (`exec` / `spawn`) pasan valores de tiempo de ejecución a través de `env`, no a través de interpolación de cadenas.
 - [ ] Todas las entradas validadas con esquemas Zod
-- [ ] Registro de cambios** fragmento** agregado en `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para cambios de cara al usuario (ver [`changelog.d/README.md`](./changelog.d/README.md) ) — do** no** editar `CHANGELOG.md` directamente; Los fragmentos se agregan en el momento del lanzamiento y nunca entran en conflicto entre PRs
+- [ ] Registro de cambios** fragmento** agregado en `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para cambios de cara al usuario (ver [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** no** editar `CHANGELOG.md` directamente; Los fragmentos se agregan en el momento del lanzamiento y nunca entran en conflicto entre PRs
 - [ ] Documentación actualizada (si aplica)
 - [ ] No se abrieron nuevas alertas CodeQL /Escaneo secreto, o cada una se descartó con una justificación técnica que haga referencia al documento `docs/security/` relevante.
 - [ ] Rutas que generan procesos secundarios (`/api/mcp/`, `/api/cli-tools/runtime/`) clasificados como `isLocalOnlyPath()` en `src/server/authz/routeGuard.ts` — consulte [la regla estricta #15](docs/security/ROUTE_GUARD_TIERS.md)

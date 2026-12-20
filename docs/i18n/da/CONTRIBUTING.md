@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Brug en kasse med sit eget afhængighedstræ til installation. For at matche CI npm-version skal du bruge stiften i [config/ci/toolchain.json](config/ci/toolchain.json).
+Brug en kasse med sit eget afhængighedstræ til installation. For at matche CI npm-version skal du bruge stiften i [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` forbereder den låste Bun -eksekverbare, verificerer de installerede native runtimes, synkroniserer `.env` og installerer Husky-hooks. Forbered OpenCode eksekverbare filen, før du kører integrationspakken lokalt.
 
@@ -43,13 +43,13 @@ Kør `npm run env:sync` for at oprette `.env` fra skabelonen eller tilføje mang
 
 Nøglevariabler for udvikling:
 
-| Variabel               | Udviklingsstandard       | Beskrivelse                  |
-| ---------------------- | ------------------------ | ---------------------------- |
-| `PORT`                 | `20128`                  | Server port                  |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL til frontend        |
-| `JWT_SECRET`           | (genereret ved opstart)  | JWT underskriver hemmelighed |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Første login-adgangskode     |
-| `APP_LOG_LEVEL`        | `info`                   | Log verbosity niveau         |
+| Variabel               | Udviklingsstandard       | Beskrivelse                                                                                                                      |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Server port                                                                                                                      |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL til frontend                                                                                                            |
+| `JWT_SECRET`           | (genereret ved opstart)  | JWT underskriver hemmelighed                                                                                                     |
+| `INITIAL_PASSWORD`     | _(frakoblet)_            | Valgfri adgangskode til første opstart; Lad være deaktiveret for onboarding-guiden (engangs-bootstrap-token i logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Log verbosity niveau                                                                                                             |
 
 ### Indstillinger for instrumentbræt
 
@@ -105,7 +105,7 @@ npm run build
 
 `npm run build:contributor` bruger backend-only build-profilen. Den stopper midlertidigt dashboard- UI -filer, mens den bygger, beholder API rutehandlere og gendanner de originale filer efter bygningen. Brug `npm run build` til ændringer, der påvirker dashboardet UI eller til fuld udgivelsesvalidering; bidragyderprofilen er ikke en erstatning for udgivelsesbuilden.
 
-> **VPS deploy note:** den eksterne billedmappe `/usr/lib/node_modules/omniroute/app/` er uændret. Deploy skills rsync indholdet af `dist/` ind i det. Kun in-repo build-outputstien blev flyttet (`app/` → `dist/`).
+> **VPS deploy note:** den eksterne billedmappe `/usr/lib/node_modules/omniroute/app/` er uændret. Deploy-færdighederne rsync indholdet af `dist/` ind i det. Kun in-repo build-outputstien blev flyttet (`app/` → `dist/`).
 
 Standard URLs:
 
@@ -420,7 +420,7 @@ Skriv enhedstests i `tests/unit/`, som som minimum dækker:
 - [ ] Fejlsvar rute gennem `buildErrorBody()` / `sanitizeErrorMessage()` — ingen rå stak spor i svar bodies (se [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Shell-kommandoer (`exec` / `spawn`) videregiver runtime-værdier via `env`, ikke via strenginterpolation
 - [ ] Alle input valideret med Zod skemaer
-- [ ] Ændringslog** fragment** tilføjet under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` for brugervendte ændringer (se [`changelog.d/README.md`](./changelog.d/README.md) ) — do** ikke** rediger `CHANGELOG.md` direkte; fragmenter aggregeres ved udgivelsestidspunktet og er aldrig i konflikt mellem PRs
+- [ ] Ændringslog** fragment** tilføjet under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` for brugervendte ændringer (se [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** ikke** rediger `CHANGELOG.md` direkte; fragmenter aggregeres ved udgivelsestidspunktet og er aldrig i konflikt mellem PRs
 - [ ] Dokumentation opdateret (hvis relevant)
 - [ ] Ingen nye CodeQL / hemmelige scanningsadvarsler åbnet, eller hver enkelt afvist med teknisk begrundelse, der henviser til det relevante `docs/security/` dokument
 - [ ] Ruter, der afføder underordnede processer (`/api/mcp/`, `/api/cli-tools/runtime/`) klassificeret som `isLocalOnlyPath()` i `src/server/authz/routeGuard.ts` — se [hård regel #15](docs/security/ROUTE_GUARD_TIERS.md)

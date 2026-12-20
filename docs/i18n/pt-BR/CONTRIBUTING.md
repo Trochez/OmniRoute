@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Use um checkout com sua própria árvore de dependências para instalação. Para corresponder à versão npm do CI, use o pin em [config/ci/toolchain.json](config/ci/toolchain.json).
+Use um checkout com sua própria árvore de dependências para instalação. Para corresponder à versão npm do CI, use o pin em [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` prepara o executável Bun bloqueado, verifica os tempos de execução nativos instalados, sincroniza `.env` e instala ganchos Husky. Prepare o executável OpenCode antes de executar o conjunto de integração localmente.
 
@@ -48,13 +48,13 @@ Execute `npm run env:sync` para criar `.env` a partir do modelo ou adicionar ent
 
 Variáveis-chave para o desenvolvimento:
 
-| Variável               | Padrão de desenvolvimento | Descrição                         |
-| ---------------------- | ------------------------- | --------------------------------- |
-| `PORT`                 | `20128`                   | Porta do servidor                 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Base URL para front-end           |
-| `JWT_SECRET`           | (gerado na inicialização) | segredo de assinatura JWT         |
-| `INITIAL_PASSWORD`     | `CHANGEME`                | Senha do primeiro login           |
-| `APP_LOG_LEVEL`        | `info`                    | Nível de detalhamento do registro |
+| Variável               | Padrão de desenvolvimento | Descrição                                                                                                                                         |
+| ---------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                   | Porta do servidor                                                                                                                                 |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Base URL para front-end                                                                                                                           |
+| `JWT_SECRET`           | (gerado na inicialização) | segredo de assinatura JWT                                                                                                                         |
+| `INITIAL_PASSWORD`     | _(desativado)_            | Senha opcional de primeira inicialização; deixe sem definição para o assistente de integração (token de inicialização único em logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                    | Nível de detalhamento do log                                                                                                                      |
 
 ### Configurações do painel
 
@@ -87,7 +87,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-A construção do contribuidor executa validação somente de compilação: ela não monta a distribuição autônoma nem constrói ativos de empacotamento nativos opcionais. Use a compilação de produção regular quando precisar validar o pacote entregável.
+A construção do contribuidor executa validação somente de compilação: ela não monta a distribuição autônoma nem cria ativos de empacotamento nativos opcionais. Use a compilação de produção regular quando precisar validar o pacote entregável.
 
 ### Construir layout de saída
 
@@ -425,7 +425,7 @@ Escreva testes unitários em `tests/unit/` que cubram, no mínimo:
 - [ ] As respostas de erro são roteadas por meio de `buildErrorBody()` / `sanitizeErrorMessage()` — sem rastreamentos de pilha brutos nos corpos de resposta (consulte [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Comandos shell (`exec` / `spawn`) passam valores de tempo de execução via `env`, não via interpolação de string
 - [ ] Todas as entradas validadas com esquemas Zod
-- [ ] Registro de alterações** fragmento** adicionado em `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para alterações voltadas ao usuário (consulte [`changelog.d/README.md`](./changelog.d/README.md) ) — do** não** edite `CHANGELOG.md` diretamente; fragmentos são agregados no momento do lançamento e nunca entram em conflito entre PRs
+- [ ] Registro de alterações** fragmento** adicionado em `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para alterações voltadas ao usuário (consulte [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** não** edite `CHANGELOG.md` diretamente; fragmentos são agregados no momento do lançamento e nunca entram em conflito entre PRs
 - [ ] Documentação atualizada (se aplicável)
 - [ ] Nenhum novo alerta CodeQL /verificação secreta foi aberto ou cada um deles foi descartado com justificativa técnica referenciando o documento `docs/security/` relevante
 - [ ] Rotas que geram processos filhos (`/api/mcp/`, `/api/cli-tools/runtime/`) classificados como `isLocalOnlyPath()` em `src/server/authz/routeGuard.ts` — consulte [Hard Rule #15](docs/security/ROUTE_GUARD_TIERS.md)

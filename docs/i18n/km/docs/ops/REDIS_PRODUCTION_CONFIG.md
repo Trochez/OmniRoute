@@ -8,12 +8,12 @@
 
 Redis គឺជាមួយ។** ស្រេចចិត្ត ភាពអាស្រ័យទន់** ក្នុង OmniRoute — កម្មវិធីនេះត្រូវបានបន្ទាបចុះយ៉ាងល្អ (ការធ្លាក់ចុះក្នុងអង្គចងចាំ) នៅពេល Redis មិនអាចប្រើបាន។ នៅក្នុងការផលិត ការលៃតម្រូវ Redis កាត់បន្ថយភាពយឺតយ៉ាវសម្រាប់បន្ទុកការងារចំនួនបួនផ្សេងគ្នា៖
 
-| បន្ទុកការងារ             | អ្នកបើកបរ                     | រោងចក្រអតិថិជន                                      | លំនាំគន្លឹះ                                        |
-| ------------------------ | ----------------------------- | --------------------------------------------------- | -------------------------------------------------- |
-| ការកំណត់អត្រា            | `rateLimiter.ts`              | `getRedisClient()` — ខ្ជិល `ioredis` singleton      | បង្អួចកំណត់អត្រាអាតូមិក `<prefix>rl:*`             |
-| ឃ្លាំងសម្ងាត់ផ្ទៀងផ្ទាត់ | `apiKeys.ts`                  | ប្រើអតិថិជនរបស់ `rateLimiter` ឡើងវិញ                | `<prefix>auth:api_key:<sha256>` ជាមួយ TTL          |
-| ហាងកូតា                  | `redisQuotaStore.ts`          | ដាច់ដោយឡែក `getRedisClient(url)` singleton          | `<prefix>quota:*` អាចកំណត់រចនាសម្ព័ន្ធក្នុងមួយករណី |
-| ឧបករណ៍បំបែកសៀគ្វីកំដៅ    | `redisCircuitBreakerStore.ts` | អតិថិជនដាច់ដោយឡែកនៅក្នុង `circuitBreakerFactory.ts` | `<prefix>warmup:cb:<connectionId>`                 |
+| បន្ទុកការងារ        | អ្នកបើកបរ                      | រោងចក្រអតិថិជន                                    | លំនាំគន្លឹះ                                   |
+| ----------------- | ----------------------------- | ---------------------------------------------- | ----------------------------------------- |
+| ការកំណត់អត្រា        | `rateLimiter.ts`              | `getRedisClient()` — ខ្ជិល `ioredis` singleton   | បង្អួចកំណត់អត្រាអាតូមិក `<prefix>rl:*`           |
+| ឃ្លាំងសម្ងាត់ផ្ទៀងផ្ទាត់ | `apiKeys.ts`                  | ប្រើអតិថិជនរបស់ `rateLimiter` ឡើងវិញ                | `<prefix>auth:api_key:<sha256>` ជាមួយ TTL  |
+| ហាងកូតា            | `redisQuotaStore.ts`          | ដាច់ដោយឡែក `getRedisClient(url)` singleton      | `<prefix>quota:*` អាចកំណត់រចនាសម្ព័ន្ធក្នុងមួយករណី |
+| ឧបករណ៍បំបែកសៀគ្វីកំដៅ  | `redisCircuitBreakerStore.ts` | អតិថិជនដាច់ដោយឡែកនៅក្នុង `circuitBreakerFactory.ts` | `<prefix>warmup:cb:<connectionId>`        |
 
 បន្ទុកការងារទាំងបួនចែករំលែកបុព្វបទ namespace មួយ ដូច្នេះ OmniRoute អាចរួមរស់ជាមួយកម្មវិធីផ្សេងទៀតនៅលើឧទាហរណ៍ Redis តែមួយ (ឧទាហរណ៍ `127.0.0.1:6379`) ។ សូមមើល [Key Namespacing](#key-namespacing) ។
 
@@ -21,18 +21,18 @@ Redis គឺជាមួយ។** ស្រេចចិត្ត ភាពអា�
 
 ## ការកំណត់រចនាសម្ព័ន្ធបច្ចុប្បន្ន (កូដលំនាំដើម)
 
-| ការកំណត់                        | តម្លៃ                                                         | កន្លែងណា                                                                              |
-| ------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `REDIS_URL` env var             | `redis://redis:6379` (តែង), ស្រេចចិត្ត                        | `rateLimiter.ts:5`, `.env.example`                                                    |
-| `REDIS_KEY_PREFIX` env var      | `omniroute:` (លំនាំដើម)                                       | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
-| `QUOTA_STORE_REDIS_URL` env var | ដាច់ដោយឡែកអាចខុសគ្នាពី `REDIS_URL`                            | `quota/storeFactory.ts`                                                               |
-| `QUOTA_STORE_DRIVER`            | `"sqlite"` (លំនាំដើម), `"redis"` ជាជម្រើស                     | `quota/storeFactory.ts`                                                               |
-| ioredis `maxRetriesPerRequest`  | `3`                                                           | ការបង្កើតអតិថិជន `rateLimiter.ts`                                                     |
-| `enableReadyCheck`              | មិនបានកំណត់ (លំនាំដើម ioredis៖ `true`)                        | —                                                                                     |
-| `lazyConnect`                   | មិនបានកំណត់ (លំនាំដើម ioredis៖ `false`)                       | —                                                                                     |
-| `retryStrategy`                 | មិនបានកំណត់ (លំនាំដើម ioredis៖ មូលដ្ឋាន 200ms និទស្សន្ត)      | —                                                                                     |
-| TLS / លេខសម្ងាត់ / សន្ទស្សន៍ DB | **មិនបានកំណត់រចនាសម្ព័ន្ធ**                                   | —                                                                                     |
-| Sentinel / ចង្កោម               | **មិនបានកំណត់រចនាសម្ព័ន្ធ** — standalone ថ្នាំងតែមួយប៉ុណ្ណោះ។ | —                                                                                     |
+| ការកំណត់                          | តម្លៃ                                              | កន្លែងណា                                                                               |
+| ------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `REDIS_URL` env var             | `redis://redis:6379` (តែង), ស្រេចចិត្ត               | `rateLimiter.ts:5`, `.env.example`                                                    |
+| `REDIS_KEY_PREFIX` env var      | `omniroute:` (លំនាំដើម)                             | `rateLimiter.ts`, `redisQuotaStore.ts`, `redisCircuitBreakerStore.ts`, `.env.example` |
+| `QUOTA_STORE_REDIS_URL` env var | ដាច់ដោយឡែកអាចខុសគ្នាពី `REDIS_URL`                    | `quota/storeFactory.ts`                                                               |
+| `QUOTA_STORE_DRIVER`            | `"sqlite"` (លំនាំដើម), `"redis"` ជាជម្រើស            | `quota/storeFactory.ts`                                                               |
+| ioredis `maxRetriesPerRequest`  | `3`                                               | ការបង្កើតអតិថិជន `rateLimiter.ts`                                                        |
+| `enableReadyCheck`              | មិនបានកំណត់ (លំនាំដើម ioredis៖ `true`)                 | —                                                                                     |
+| `lazyConnect`                   | មិនបានកំណត់ (លំនាំដើម ioredis៖ `false`)                | —                                                                                     |
+| `retryStrategy`                 | មិនបានកំណត់ (លំនាំដើម ioredis៖ មូលដ្ឋាន 200ms និទស្សន្ត)    | —                                                                                     |
+| TLS / លេខសម្ងាត់ / សន្ទស្សន៍ DB      | **មិនបានកំណត់រចនាសម្ព័ន្ធ**                             | —                                                                                     |
+| Sentinel / ចង្កោម                | **មិនបានកំណត់រចនាសម្ព័ន្ធ** — standalone ថ្នាំងតែមួយប៉ុណ្ណោះ។ | —                                                                                     |
 
 ---
 
@@ -114,11 +114,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker តែងការកំណត់
 
-ការតែងផលិតផល (`docker-compose.prod.yml`) ប្រើ `redis:8.6.2-alpine`។ បន្ថែម៖
+ការតែងផលិតផល (`docker-compose.prod.yml`) ប្រើ `redis:8.8.5-alpine`។ បន្ថែម៖
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -141,7 +141,7 @@ redis:
 
 ### 4. Multi-Instance/Scaling Considerations
 
-**Redis តែមួយសម្រាប់ការចម្លងទាំងអស់។** — ស្គ្រីប Lua កំណត់អត្រាអត្រាអាស្រ័យលើចន្លោះគន្លឹះអនុញ្ញាតតែមួយ។ ករណី Redis ជាច្រើននៅពីក្រោយការចម្លងនឹងបាត់បង់អាតូមិក និងបង្កើនថវិកាទ្វេដង។ ប្រើ Redis តែមួយ (ឬ Redis Sentinel cluster with failover) សម្រាប់ការចម្លងកម្មវិធីទាំងអស់។
+**Redis តែមួយសម្រាប់ការចម្លងទាំងអស់។** — ស្គ្រីប Lua កំណត់អត្រាការប្រាក់អាស្រ័យលើចន្លោះគន្លឹះអនុញ្ញាតតែមួយ។ ករណី Redis ជាច្រើននៅពីក្រោយការចម្លងនឹងបាត់បង់អាតូមិច និងបង្កើនថវិកាទ្វេដង។ ប្រើ Redis តែមួយ (ឬ Redis Sentinel cluster with failover) សម្រាប់ការចម្លងកម្មវិធីទាំងអស់។
 
 **ចំនួននៃការតភ្ជាប់៖** ការចម្លងកម្មវិធីនីមួយៗបើក** 2 ការតភ្ជាប់ TCP** ទៅ Redis (អត្រា limiter client + quota store client)។ នៅការតភ្ជាប់ → 20 ចម្លងចំនួន 10 ល្អនៅក្នុងពិដានការតភ្ជាប់ 10k របស់ Redis លំនាំដើម។
 
@@ -168,7 +168,7 @@ redis:
 
 ម៉ាស៊ីនមេណាមួយដែលប្រើនៅទីនេះត្រូវតែដំណើរការស្គ្រីប Lua៖ ការកំណត់អត្រាគឺមួយ `EVAL`។ នៅលើម៉ាស៊ីនមេដោយគ្មាន Lua `checkRateLimit()` កត់ត្រា `[RATE_LIMITER] Redis eval failed, falling back to in-memory rate limiting` និងរាប់ក្នុងមួយដំណើរការ ដូច្នេះការចម្លងនីមួយៗអនុវត្តដែនកំណត់ដោយខ្លួនឯង។ ហាងដែលជ្រើសរើសចូលចែករំលែក session-affinity store (`OMNIROUTE_SESSION_AFFINITY_STORE=redis`) ក៏អាន និងធ្វើបច្ចុប្បន្នភាពម្ជុលជាមួយ `EVAL`; ដោយគ្មាន Lua វាកត់ត្រា `[SESSION_AFFINITY] Redis error; falling back to SQLite.` ហើយការចម្លងនីមួយៗរក្សាម្ជុលផ្ទាល់ខ្លួន។ បន្ទុកការងារផ្សេងទៀតប្រើពាក្យបញ្ជាធម្មតា (`SET ... EX`, `GET`, `DEL`, `MGET`, `EXPIRE`, `INCRBYFLOAT`, hashes និង sets) ហើយផ្នែកខាងក្រោយ Redis របស់ semantic cache មិនផ្ញើពាក្យបញ្ជា `FT.*` ទេ។
 
-សាកល្បងជាមួយ OmniRoute 3.8.52: KiviDB 1.2.0 ជាមួយនឹងរូបភាព Lua របស់វា (`kividb/kividb:v1.2.0-lua`) ។ ការកំណត់អត្រាការប្រាក់ (រួមទាំងដំណើរការទីពីរដែលចែករំលែកបញ្ជរ) ឃ្លាំងសម្ងាត់ ឃ្លាំងសម្ងាត់ ហាងលក់កូតា ឧបករណ៍បំបែកសៀគ្វីកម្ដៅ ឃ្លាំងផ្ទុកទិន្នន័យ និងសំណើ `/v1/chat/completions` តាមរយៈអ្នកដោះស្រាយការជជែកបានឆ្លងកាត់ការត្រួតពិនិត្យចំនួន 18 នៃ 19 ដែលឆ្លងកាត់ Redis 8.10.3 ។ មួយដែលខុសគ្នា៖ `INCRBYFLOAT` រក្សាទុក `0.1 + 0.2` ជា `0.30000000000000004` ដែល Redis រក្សាទុក `0.3` ( [kividbio/kividb#387](https://github.com/kividbio/kividb/issues/387) ) ។ ហាងកូតាញែកទាំងពីរជាមួយ `parseFloat` ប៉ុន្តែលេខទាំងពីរខុសគ្នាក្នុងខ្ទង់ចុងក្រោយ ដូច្នេះការប្រៀបធៀបដែលស្ថិតនៅលើព្រំដែនកូតាអាចចេញមកខុសគ្នា។ ហាង Session-affinity មិនមែនជាផ្នែកនៃការដំណើរការនោះទេ។ ( [ការកំណត់](https://github.com/kividbio/kividb/blob/master/docs/integrations/omniroute.md), [លទ្ធផល](https://github.com/kividbio/kividb/tree/master/benchmarks/omniroute-compat) )
+សាកល្បងជាមួយ OmniRoute 3.8.52: KiviDB 1.2.0 ជាមួយនឹងរូបភាព Lua របស់វា (`kividb/kividb:v1.2.0-lua`) ។ ការកំណត់អត្រាការប្រាក់ (រួមទាំងដំណើរការទីពីរដែលចែករំលែកបញ្ជរ) ឃ្លាំងសម្ងាត់ ឃ្លាំងសម្ងាត់ ហាងលក់កូតា ឧបករណ៍បំបែកសៀគ្វីកម្ដៅ ឃ្លាំងផ្ទុកទិន្នន័យ និងសំណើ `/v1/chat/completions` តាមរយៈអ្នកដោះស្រាយការជជែកបានឆ្លងកាត់ការត្រួតពិនិត្យចំនួន 18 នៃ 19 ដែលឆ្លងកាត់ Redis 8.10.3 ។ មួយដែលខុសគ្នា៖ `INCRBYFLOAT` រក្សាទុក `0.1 + 0.2` ជា `0.30000000000000004` ដែល Redis រក្សាទុក `0.3` ( [kividbio/kividb#387](https://github.com/kividbio/kividb/issues/387) ). ហាងកូតាញែកទាំងពីរជាមួយ `parseFloat` ប៉ុន្តែលេខទាំងពីរខុសគ្នាក្នុងខ្ទង់ចុងក្រោយ ដូច្នេះការប្រៀបធៀបដែលស្ថិតនៅលើព្រំដែនកូតាអាចចេញមកខុសគ្នា។ ហាង Session-affinity មិនមែនជាផ្នែកនៃដំណើរការនោះទេ។ ( [ការកំណត់](https://github.com/kividbio/kividb/blob/master/docs/integrations/omniroute.md), [លទ្ធផល](https://github.com/kividbio/kividb/tree/master/benchmarks/omniroute-compat) )
 
 ---
 
@@ -191,13 +191,13 @@ flowchart LR
 
 ## ឯកសារយោង
 
-| ឯកសារ                              | គោលបំណង                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------- |
-| `src/shared/utils/rateLimiter.ts`  | ម៉ាស៊ីនភ្ញៀវ Redis ចម្បង, ស្គ្រីបកំណត់អត្រា Lua, ថយក្រោយក្នុងអង្គចងចាំ |
-| `src/lib/db/apiKeys.ts`            | ឃ្លាំងសម្ងាត់ auth — Redis→SQLite fallback                             |
-| `src/lib/quota/redisQuotaStore.ts` | ញែកអតិថិជន Redis ដាច់ដោយឡែកសម្រាប់ហាងកូតាស្រេចចិត្ត                    |
-| `src/lib/quota/storeFactory.ts`    | ប្តូររវាងកម្មវិធីបញ្ជាកូតា `sqlite` និង `redis`                        |
-| `docker-compose.prod.yml`          | ធុងផលិត Redis (រូបភាព `redis:8.6.2-alpine`)                            |
-| `.env.example`                     | Redis env vars ឯកសារ                                                   |
-| `src/app/api/local/redis/`         | ផ្លូវ API សម្រាប់ការរៀបចំកុងតឺន័រ dev                                  |
-| `bin/cli/commands/redis.mjs`       | ពាក្យបញ្ជាCLI សម្រាប់ការរៀបចំកុងតឺន័រ dev                              |
+| ឯកសារ                              | គោលបំណង                                                |
+| ---------------------------------- | ----------------------------------------------------- |
+| `src/shared/utils/rateLimiter.ts`  | ម៉ាស៊ីនភ្ញៀវ Redis បឋម, ស្គ្រីបកំណត់អត្រា Lua, ថយក្រោយក្នុងអង្គចងចាំ |
+| `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite fallback                    |
+| `src/lib/quota/redisQuotaStore.ts` | ញែកអតិថិជន Redis ដាច់ដោយឡែកសម្រាប់ហាងកូតាស្រេចចិត្ត            |
+| `src/lib/quota/storeFactory.ts`    | ប្តូររវាងកម្មវិធីបញ្ជាកូតា `sqlite` និង `redis`               |
+| `docker-compose.prod.yml`          | ធុងផលិត Redis (រូបភាព `redis:8.8.5-alpine`)              |
+| `.env.example`                     | Redis env vars ឯកសារ                                  |
+| `src/app/api/local/redis/`         | ផ្លូវ API សម្រាប់ការរៀបចំកុងតឺន័រ dev                         |
+| `bin/cli/commands/redis.mjs`       | ពាក្យបញ្ជាCLI សម្រាប់ការរៀបចំកុងតឺន័រ dev                     |

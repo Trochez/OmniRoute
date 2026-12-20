@@ -112,11 +112,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Tetapan Karang
 
-Karang prod (`docker-compose.prod.yml`) menggunakan `redis:8.6.2-alpine`. Tambah:
+Karang prod (`docker-compose.prod.yml`) menggunakan `redis:8.8.5-alpine`. Tambah:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -164,7 +164,7 @@ Metrik utama untuk ditonton:
 
 ### 6. Pelayan Serasi Redis
 
-Mana-mana pelayan yang digunakan di sini mesti menjalankan skrip Lua: pengehad kadar ialah satu `EVAL`. Pada pelayan tanpa Lua, `checkRateLimit()` log `[RATE_LIMITER] Redis eval failed, falling back to in-memory rate limiting` dan mengira setiap proses, jadi setiap replika menguatkuasakan hadnya sendiri. Kedai perkaitan sesi yang dikongsi ikut serta (`OMNIROUTE_SESSION_AFFINITY_STORE=redis`) juga membaca dan mengemas kini pin dengan `EVAL`; tanpa Lua ia log `[SESSION_AFFINITY] Redis error; falling back to SQLite.` dan setiap replika menyimpan pinnya sendiri. Beban kerja lain menggunakan arahan biasa (`SET ... EX`, `GET`, `DEL`, `MGET`, `EXPIRE`, `INCRBYFLOAT`, cincang dan set), dan bahagian belakang Redis cache semantik tidak menghantar arahan `FT.*`.
+Mana-mana pelayan yang digunakan di sini mesti menjalankan skrip Lua: pengehad kadar ialah satu `EVAL`. Pada pelayan tanpa Lua, `checkRateLimit()` log `[RATE_LIMITER] Redis eval failed, falling back to in-memory rate limiting` dan mengira setiap proses, jadi setiap replika menguatkuasakan hadnya sendiri. Kedai perkaitan sesi kongsi ikut serta (`OMNIROUTE_SESSION_AFFINITY_STORE=redis`) juga membaca dan mengemas kini pin dengan `EVAL`; tanpa Lua ia log `[SESSION_AFFINITY] Redis error; falling back to SQLite.` dan setiap replika menyimpan pinnya sendiri. Beban kerja lain menggunakan arahan biasa (`SET ... EX`, `GET`, `DEL`, `MGET`, `EXPIRE`, `INCRBYFLOAT`, cincang dan set), dan bahagian belakang Redis cache semantik tidak menghantar arahan `FT.*`.
 
 Diuji dengan OmniRoute 3.8.52: KiviDB 1.2.0 dengan imej Lua (`kividb/kividb:v1.2.0-lua`). Pengehad kadar (termasuk proses kedua berkongsi kaunter), cache pengesahan, stor kuota, pemutus litar pemanasan, stor cache semantik dan permintaan `/v1/chat/completions` melalui pengendali sembang melepasi 18 daripada 19 semakan yang lulus pada Redis 8.10.3. Yang berbeza: `INCRBYFLOAT` menyimpan `0.1 + 0.2` sebagai `0.30000000000000004` di mana Redis menyimpan `0.3` ( [kividbio/kividb#387](https://github.com/kividbio/kividb/issues/387) ). Kedai kuota menghuraikan kedua-duanya dengan `parseFloat`, tetapi kedua-dua nombor berbeza dalam digit terakhir, jadi perbandingan yang jatuh tepat pada sempadan kuota boleh keluar secara berbeza. Kedai perkaitan sesi bukan sebahagian daripada larian itu. ( [persediaan](https://github.com/kividbio/kividb/blob/master/docs/integrations/omniroute.md), [keputusan](https://github.com/kividbio/kividb/tree/master/benchmarks/omniroute-compat) )
 
@@ -189,13 +189,13 @@ flowchart LR
 
 ## Rujukan
 
-| Fail                               | Tujuan                                                             |
-| ---------------------------------- | ------------------------------------------------------------------ |
-| `src/shared/utils/rateLimiter.ts`  | Pelanggan Redis utama, skrip had kadar Lua, sandaran dalam ingatan |
-| `src/lib/db/apiKeys.ts`            | Cache pengesahan — Redis→SQLite sandaran                           |
-| `src/lib/quota/redisQuotaStore.ts` | Asingkan pelanggan Redis untuk kedai kuota pilihan                 |
-| `src/lib/quota/storeFactory.ts`    | Beralih antara pemacu kuota `sqlite` dan `redis`                   |
-| `docker-compose.prod.yml`          | Prod Redis bekas (gambar `redis:8.6.2-alpine`)                     |
-| `.env.example`                     | Redis env vars dokumentasi                                         |
-| `src/app/api/local/redis/`         | laluan API untuk orkestrasi kontena dev                            |
-| `bin/cli/commands/redis.mjs`       | perintah CLI untuk orkestrasi kontena dev                          |
+| Fail                               | Tujuan                                                            |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `src/shared/utils/rateLimiter.ts`  | Pelanggan Redis utama, skrip had kadar Lua, sandaran dalam memori |
+| `src/lib/db/apiKeys.ts`            | Cache pengesahan — Redis→SQLite sandaran                          |
+| `src/lib/quota/redisQuotaStore.ts` | Asingkan pelanggan Redis untuk kedai kuota pilihan                |
+| `src/lib/quota/storeFactory.ts`    | Beralih antara pemacu kuota `sqlite` dan `redis`                  |
+| `docker-compose.prod.yml`          | Prod Redis bekas (gambar `redis:8.8.5-alpine`)                    |
+| `.env.example`                     | Redis env vars dokumentasi                                        |
+| `src/app/api/local/redis/`         | laluan API untuk orkestrasi kontena dev                           |
+| `bin/cli/commands/redis.mjs`       | perintah CLI untuk orkestrasi kontena dev                         |

@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Utilizza un checkout con il proprio albero delle dipendenze per l'installazione. Per abbinare la versione npm di CI, utilizzare il pin in [config/ci/toolchain.json](config/ci/toolchain.json).
+Utilizza un checkout con il proprio albero delle dipendenze per l'installazione. Per abbinare la versione npm di CI, utilizzare il pin in [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` prepara l'eseguibile Bun bloccato, verifica i runtime nativi installati, sincronizza `.env` e installa gli hook Husky. Preparare l'eseguibile OpenCode prima di eseguire la suite di integrazione localmente.
 
@@ -43,13 +43,13 @@ Esegui `npm run env:sync` per creare `.env` dal modello o aggiungere voci mancan
 
 Variabili chiave per lo sviluppo:
 
-| Variabile              | Impostazione predefinita dello sviluppo | Descrizione                      |
-| ---------------------- | --------------------------------------- | -------------------------------- |
-| `PORT`                 | `20128`                                 | Porta del server                 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`                | Base URL per il frontend         |
-| `JWT_SECRET`           | (generato all'avvio)                    | JWT firma segreta                |
-| `INITIAL_PASSWORD`     | `CHANGEME`                              | Prima password di accesso        |
-| `APP_LOG_LEVEL`        | `info`                                  | Registra il livello di verbosità |
+| Variabile              | Impostazione predefinita dello sviluppo | Descrizione                                                                                                                                           |
+| ---------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                                 | Porta del server                                                                                                                                      |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`                | Base URL per il frontend                                                                                                                              |
+| `JWT_SECRET`           | (generato all'avvio)                    | JWT firma segreta                                                                                                                                     |
+| `INITIAL_PASSWORD`     | _(non impostato)_                       | Password di primo avvio opzionale; lasciare non impostato per la procedura guidata di onboarding (token di bootstrap una tantum nei log off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                                  | Registra il livello di verbosità                                                                                                                      |
 
 ### Impostazioni della dashboard
 
@@ -105,7 +105,7 @@ npm run build
 
 `npm run build:contributor` utilizza il profilo di build solo backend. Blocca temporaneamente i file UI del dashboard durante la creazione, mantiene i gestori di percorsi API e ripristina i file originali dopo la compilazione. Utilizza `npm run build` per modifiche che influiscono sulla dashboard UI o per la convalida completa della versione; il profilo del collaboratore non sostituisce la build di rilascio.
 
-> **nota di distribuzione VPS :** la directory delle immagini remote `/usr/lib/node_modules/omniroute/app/` è rimasta invariata. Le abilità di distribuzione sincronizzano i contenuti di `dist/` al suo interno. È stato spostato solo il percorso di output della build in-repo (`app/` → `dist/`).
+> **nota di distribuzione VPS :** la directory delle immagini remote `/usr/lib/node_modules/omniroute/app/` è rimasta invariata. Le abilità di distribuzione sincronizzano il contenuto di `dist/` al suo interno. È stato spostato solo il percorso di output della build in-repo (`app/` → `dist/`).
 
 URLs predefinito:
 
@@ -420,7 +420,7 @@ Scrivere test unitari in `tests/unit/` che coprano almeno:
 - [ ] Le risposte agli errori instradano attraverso `buildErrorBody()` / `sanitizeErrorMessage()` — nessuna traccia dello stack non elaborata nei corpi delle risposte (vedere [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] I comandi shell (`exec` / `spawn`) passano i valori di runtime tramite `env`, non tramite interpolazione di stringhe
 - [ ] Tutti gli input convalidati con schemi Zod
-- [ ] Registro delle modifiche** frammento** aggiunto sotto `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` per modifiche rivolte all'utente (vedi [`changelog.d/README.md`](./changelog.d/README.md) ) — do** non** modifica direttamente `CHANGELOG.md` ; i frammenti vengono aggregati al momento del rilascio e non entrano mai in conflitto tra PRs
+- [ ] Registro delle modifiche** frammento** aggiunto sotto `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` per modifiche rivolte all'utente (vedi [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** non** modifica direttamente `CHANGELOG.md` ; i frammenti vengono aggregati al momento del rilascio e non entrano mai in conflitto tra PRs
 - [ ] Documentazione aggiornata (se applicabile)
 - [ ] Nessun nuovo avviso CodeQL /Scansione segreta aperto o ciascuno respinto con giustificazione tecnica che fa riferimento al documento `docs/security/` pertinente
 - [ ] Percorsi che generano processi figli (`/api/mcp/`, `/api/cli-tools/runtime/`) classificati come `isLocalOnlyPath()` in `src/server/authz/routeGuard.ts` — vedere [Hard Rule #15](docs/security/ROUTE_GUARD_TIERS.md)

@@ -358,6 +358,12 @@ Cache-fähige Komprimierung ist** immer an** — keine Konfiguration erforderlic
 
 OpenRouter gilt nur für `anthropic/*` Modelle als Caching-Anbieter: Claude -Codeanfragen behalten ihre `cache_control` Haltepunkte (höchstens 4) und der Wächter schützt das Präfix, während jede andere OpenRouter Familie (`openai/`, `google/`, `qwen/`, …) entfernt und ungeschützt bleibt.
 
+#### Präfixstabilität (rollende Haltepunkte)
+
+Ein Anbieter ordnet ein zwischengespeichertes Präfix anhand des Inhalts zu, nicht anhand der Position des Haltepunkts —, sondern der Haltepunkt entscheidet, welches Präfix zwischengespeichert wird** überhaupt** . Wenn ein Client seinen Haltepunkt jede Runde verschiebt (Claude Code markiert die vorletzte Nachricht), erzeugt eine Transformation, die sich auf einem markierten Block anders verhält, einen Textkörper, dessen frühe Nachrichten sich ändern, wenn die Markierung vorrückt. Der Anbieter stimmt dann nur bis zum letzten Haltepunkt überein, der noch mit — übereinstimmt. Normalerweise fordert das System — auf und rechnet danach alles neu ab.
+
+Die Kompression muss daher a bleiben** reine Funktion des Inhalts** : `cache_control` handelt es sich um Metadaten, die unberührt weitergegeben werden und niemals einen Grund darstellen, einen Block zu überspringen. Diese Regel bindet die Engines pro Nachricht. `session-dedup` (Inhalt, der in dieser Sitzung bereits gesendet wurde), `read-lifecycle` (erst nachdem ein späterer read/write denselben Pfad berührt) und progressives Altern (Wendeentfernung) sind keine Funktionen der Nachricht allein, weshalb diese IDs außerhalb der deterministischen Memo-Whitelist (`open-sse/services/compression/resultMemo.ts:59`) liegen. Aus diesem Grund komprimiert `open-sse/services/compression/engines/rtk/index.ts` ein markiertes `tool_result` genauso wie ein unmarkiertes (Regression: `tests/unit/compression/rtk-cache-control-preserve.test.ts`), und die Live-Zone (`liveZone.ts`) erzwingt dieselbe Regel eine Ebene höher, indem sie ein eingefrorenes, bytestabiles Präfix wiederverwendet und nur die Markierungen der aktuellen Anfrage überlagert.
+
 ### Progressives Altern
 
 Bei langen Gesprächen häufen sich viele Nachrichtenwechsel an, ältere Gesprächsrunden verlieren jedoch an Relevanz. Das `progressiveAging.ts` Modul** Degradiert Nachrichten je nach Abbiegeentfernung** (Entfernung gemessen vom Ende des Gesprächs). Mit den ausgelieferten Standardeinstellungen (`verbatim: 2, light: 2, moderate: 3`):

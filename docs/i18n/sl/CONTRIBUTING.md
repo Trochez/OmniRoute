@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Za namestitev uporabite blagajno z lastnim drevesom odvisnosti. Za ujemanje z različico npm CI uporabite pin v [config/ci/toolchain.json](config/ci/toolchain.json).
+Za namestitev uporabite blagajno z lastnim drevesom odvisnosti. Za ujemanje z različico npm CI uporabite pin v [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` pripravi zaklenjeno izvršljivo datoteko Bun, preveri nameščene izvirne izvajalne čase, sinhronizira `.env` in namesti Husky kljuke. Pred lokalnim zagonom zbirke za integracijo pripravite izvršljivo datoteko OpenCode.
 
@@ -48,13 +48,13 @@ Zaženite `npm run env:sync`, da ustvarite `.env` iz predloge ali dodate manjkaj
 
 Ključne spremenljivke za razvoj:
 
-| Spremenljivka          | Privzeto za razvoj       | Opis                         |
-| ---------------------- | ------------------------ | ---------------------------- |
-| `PORT`                 | `20128`                  | Vrata strežnika              |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Osnovna URL za frontend      |
-| `JWT_SECRET`           | (ustvarjeno ob zagonu)   | skrivnost podpisovanja JWT   |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Prvo geslo za prijavo        |
-| `APP_LOG_LEVEL`        | `info`                   | Stopnja podrobnosti dnevnika |
+| Spremenljivka          | Privzeto za razvoj       | Opis                                                                                                                                    |
+| ---------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Vrata strežnika                                                                                                                         |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Osnovna URL za frontend                                                                                                                 |
+| `JWT_SECRET`           | (ustvarjeno ob zagonu)   | skrivnost podpisovanja JWT                                                                                                              |
+| `INITIAL_PASSWORD`     | _(nenastavljeno)_        | Izbirno geslo za prvi zagon; pustite nenastavljenega za čarovnika za vkrcanje (enkratni zagonski žeton v dnevnikih brez povratne zanke) |
+| `APP_LOG_LEVEL`        | `info`                   | Stopnja podrobnosti dnevnika                                                                                                            |
 
 ### Nastavitve nadzorne plošče
 
@@ -87,7 +87,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-Zgradba sodelujočega izvaja preverjanje samo za prevajanje: ne sestavlja samostojne distribucije ali gradi izbirnih izvornih sredstev pakiranja. Uporabite običajno produkcijsko gradnjo, ko morate potrditi paket, ki ga je mogoče poslati.
+Zgradba sodelujočega izvaja preverjanje samo za prevajanje: ne sestavlja samostojne distribucije ali gradi izbirnih izvornih sredstev pakiranja. Uporabite običajno produkcijsko zgradbo, ko morate potrditi paket, ki ga je mogoče poslati.
 
 ### Izdelajte izhodno postavitev
 
@@ -106,11 +106,11 @@ npm run build
        └─ output: dist/                   (server.js, .next/static/, public/, node_modules/)
 ```
 
-`npm run build:release` poleg tega najprej očisti oba imenika in zapiše `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) kot nadzornika celovitosti razmestitve.
+`npm run build:release` dodatno najprej očisti oba imenika in zapiše `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) kot nadzornika celovitosti razmestitve.
 
 `npm run build:contributor` uporablja samo zaledni gradbeni profil. Med gradnjo začasno odstrani datoteke UI nadzorne plošče, ohrani obdelovalce poti API in obnovi izvirne datoteke po gradnji. Uporabite `npm run build` za spremembe, ki vplivajo na nadzorno ploščo UI ali za celotno preverjanje izdaje; profil sodelavca ni nadomestilo za gradnjo izdaje.
 
-> **opomba o uvedbi VPS :** oddaljeni imenik slik `/usr/lib/node_modules/omniroute/app/` je nespremenjen. Spretnosti uvajanja rsync vsebino `dist/` vanj. Premaknila se je samo izhodna pot gradnje v skladišču (`app/` → `dist/`).
+> **opomba o uvedbi VPS :** oddaljeni imenik slik `/usr/lib/node_modules/omniroute/app/` je nespremenjen. Razmestitvene veščine sinhronizirajo vsebino `dist/` vanj. Premaknila se je samo izhodna pot gradnje v skladišču (`app/` → `dist/`).
 
 Privzeti URLs:
 
@@ -425,7 +425,7 @@ Napišite teste enot v `tests/unit/`, ki zajemajo najmanj:
 - [ ] Odzivi na napake potekajo skozi `buildErrorBody()` / `sanitizeErrorMessage()` — v telesih odgovorov ni neobdelanih sledi sklada (glejte [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Ukazi lupine (`exec` / `spawn`) posredujejo vrednosti izvajalnega časa prek `env`, ne prek interpolacije nizov
 - [ ] Vsi vnosi potrjeni s shemami Zod
-- [ ] Dnevnik sprememb** fragment** dodano pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za spremembe, usmerjene v uporabnike (glejte [`changelog.d/README.md`](./changelog.d/README.md) ) — do** ne** neposredno uredi `CHANGELOG.md` ; fragmenti se združijo ob času izdaje in nikoli niso v konfliktu med PRs
+- [ ] Dnevnik sprememb** fragment** dodano pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za spremembe, usmerjene v uporabnike (glejte [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** ne** neposredno uredi `CHANGELOG.md` ; fragmenti se združijo ob času izdaje in nikoli niso v konfliktu med PRs
 - [ ] Posodobljena dokumentacija (če je na voljo)
 - [ ] Odprto ni bilo nobeno novo opozorilo CodeQL /skrivnega skeniranja ali pa je bilo vsako od njih opuščeno s tehnično utemeljitvijo, ki se nanaša na ustrezni `docs/security/`
 - [ ] Poti, ki ustvarjajo podrejene procese (`/api/mcp/`, `/api/cli-tools/runtime/`), razvrščene kot `isLocalOnlyPath()` v `src/server/authz/routeGuard.ts` — glejte [Hard Rule #15](docs/security/ROUTE_GUARD_TIERS.md)

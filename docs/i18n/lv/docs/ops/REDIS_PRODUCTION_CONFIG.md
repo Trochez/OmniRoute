@@ -76,7 +76,7 @@ const redis = new Redis(REDIS_URL, {
 
 **Galvenie kompromisi:**
 
-- `maxRetriesPerRequest: null` + `retryStrategy` — priekšroka tiek dota ražošanai, lai īslaicīga Redis restartēšana nekavējoties neizdodas katram pieprasījumam. Atmiņas atkāpšanās `checkRateLimit()` absorbē atteices ceļu.
+- `maxRetriesPerRequest: null` + `retryStrategy` — ir ieteicama ražošanai, lai pārejošas Redis restartēšanas nekavējoties neizdodas katram pieprasījumam. Atmiņas atkāpšanās `checkRateLimit()` absorbē atteices ceļu.
 - `lazyConnect: true` — novērš startēšanas atkarību no Redis darbības, pirms serveris sāk pieņemt savienojumus.
 - `enableAutoPipelining: true` — samazina turp un atpakaļ vienlaicīgu ātruma ierobežojumu pārbaudēm; izdevīgi pie > 50 RPS vienā savienojumā.
 
@@ -106,11 +106,11 @@ activedefrag yes                     # auto‑defragment when fragmentation >10%
 
 ### 3. Docker Rakstīšanas iestatījumi
 
-Prod sastādīt (`docker-compose.prod.yml`) izmanto `redis:8.6.2-alpine`. Pievienot:
+Prod sastādīt (`docker-compose.prod.yml`) izmanto `redis:8.8.5-alpine`. Pievienot:
 
 ```yaml
 redis:
-  image: redis:8.6.2-alpine
+  image: redis:8.8.5-alpine
   command:
     [
       "redis-server",
@@ -189,7 +189,7 @@ flowchart LR
 | `src/lib/db/apiKeys.ts`            | Auth cache — Redis→SQLite atkāpšanās                                        |
 | `src/lib/quota/redisQuotaStore.ts` | Atsevišķs Redis klients izvēles kvotu veikalam                              |
 | `src/lib/quota/storeFactory.ts`    | Pārslēdzas starp `sqlite` un `redis` kvotas draiveriem                      |
-| `docker-compose.prod.yml`          | Prod Redis konteiners (attēls `redis:8.6.2-alpine`)                         |
+| `docker-compose.prod.yml`          | Prod Redis konteiners (attēls `redis:8.8.5-alpine`)                         |
 | `.env.example`                     | Redis env vars dokumentācija                                                |
 | `src/app/api/local/redis/`         | API maršruti izstrādātāju konteineru orķestrēšanai                          |
 | `bin/cli/commands/redis.mjs`       | CLI komandas dev konteinera orķestrēšanai                                   |

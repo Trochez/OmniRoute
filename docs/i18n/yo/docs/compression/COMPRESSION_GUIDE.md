@@ -338,7 +338,7 @@ Diẹ ninu awọn olupese (bii Anthropic pẹlu caching kiakia) atilẹyin** kia
 
 Module `cachingAware.ts` yanju eyi nipasẹ** wiwa ọrọ caching** ati** Siṣàtúnṣe iwọn nwon.Mirza funmorawon** ni ibamu.
 
-#### Bawo ni o ṣe n ṣiṣẹ
+#### Bi o ṣe n ṣiṣẹ
 
 1. **Ṣewadii ọrọ-ọrọ caching** — Ṣiṣayẹwo ara ibeere fun awọn ami `cache_control`
 2. **Ṣe idanimọ awọn olupese caching** — Ṣayẹwo ti olupese ibi-afẹde ba ṣe atilẹyin caching
@@ -373,6 +373,12 @@ const strategy = getCacheAwareStrategy("aggressive", ctx);
 Kaṣe-mọ funmorawon ni** nigbagbogbo lori** — ko si iṣeto ni ti nilo. O bẹrẹ ni nigbakugba ti funmorawon ba wa ni titan ati pe olupese ibi-afẹde ṣe atilẹyin caching kiakia (Anthropic, OpenAI, bbl); Awọn asami `cache_control` ti o fojuhan ko nilo — olupese caching nikan nfa idinku, ati awọn asami nikan ko ṣe (iṣawari awọn kikọ sii kaṣe telemetry, kii ṣe ipinnu ilana).
 
 OpenRouter ka bi olupese caching nikan fun awọn awoṣe `anthropic/*` : Awọn ibeere koodu Claude tọju awọn aaye fifọ `cache_control` wọn (4 ni pupọ julọ) ati pe ẹṣọ ṣe aabo ìpele, lakoko ti gbogbo idile OpenRouter miiran (`openai/`, `google/`, `qwen/`,…) duro ni ṣi kuro ati aisi aabo.
+
+#### Iduroṣinṣin iṣaaju (awọn aaye fifọ yiyi)
+
+Olupese kan baramu ìpele cache nipasẹ akoonu, kii ṣe nipasẹ ibi ti aaye fifọ joko — ṣugbọn aaye fifọ pinnu iru asọtẹlẹ wo ni ipamọ** rara** . Nigbati alabara kan ba gbe aaye fifọ rẹ ni gbogbo akoko ( koodu Claude ṣe aami ifiranṣẹ keji-si-kẹhin), iyipada ti o huwa oriṣiriṣi lori bulọki ti o samisi ṣe agbejade ara ti awọn ifiranṣẹ ibẹrẹ yoo yipada bi ami ti nlọsiwaju. Olupese lẹhinna ibaamu nikan titi di aaye isinmi ti o kẹhin ti o tun baamu — nigbagbogbo eto naa tọ — ati tun-owo ohun gbogbo lẹhin rẹ.
+
+Funmorawon nitorina ni o ni lati duro a** iṣẹ mimọ ti akoonu** : `cache_control` jẹ metadata ti a gbe nipasẹ aimọ, kii ṣe idi kan lati foju bulọki kan. Ofin yẹn so awọn ẹrọ ifiranse fun ọkọọkan; `session-dedup` (akoonu ti a ti firanṣẹ ni igba yii tẹlẹ), `read-lifecycle` (nikan lẹhin igbamiiran read/write fọwọkan ọna kanna) ati ilọsiwaju ti ogbologbo (ijinna titan) kii ṣe awọn iṣẹ ti ifiranṣẹ nikan, eyiti o jẹ idi ti awọn ids wọnyẹn wa ni ita iwe-aṣẹ funfun ti ipinnu ipinnu (`open-sse/services/compression/resultMemo.ts:59`). `open-sse/services/compression/engines/rtk/index.ts` ṣe compress `tool_result` ti o samisi gangan bi eyiti ko ni aami fun idi eyi (ipadasẹhin: `tests/unit/compression/rtk-cache-control-preserve.test.ts`), ati agbegbe ifiwe (`liveZone.ts`) fi agbara mu ofin kanna ni ipele kan nipa lilo atunlo tio tutunini, baiti-idurosinsin ìpele ati agbekọja nikan awọn asami ibeere lọwọlọwọ.
 
 ### Onitẹsiwaju ti ogbo
 
@@ -417,7 +423,7 @@ Ilọsiwaju ti ogbo ni** nigbagbogbo lori** fun ipo `aggressive` — o jẹ igbe
 
 Caveman o wu mode afikun** awọn ilana kiakia eto** ti o beere awọn awoṣe ara fun terse o wu — awọn `lite` ipele béèrè fun ṣoki ti idahun ti o pa ni kikun awọn gbolohun ọrọ, `full` béèrè o lati "dahun terse bi smart caveman", ati `ultra` béèrè fun telegraphic o wu; Awọn ilana nikan beere, wọn ko le ṣe ẹri. Awọn ibeere gba wọn nipasẹ `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`): `open-sse/handlers/chatCore.ts` akọkọ ṣe ipinnu yiyan pẹlu ẹhin-compat shim (`resolveOutputStyleSelection()` in `open-sse/services/compression/outputStyles/backCompat.ts`), eyiti, lakoko ti `outputStyles` ti ṣofo, maapu `cavemanOutputMode` ti o ṣiṣẹ si aṣa iṣelọpọ `terse-prose` ni `cavemanOutputMode.intensity` (wo Back-compat ni isalẹ); yiyan `outputStyles` ti ko ṣofo ni a lo bi o ti ri, ati `cavemanOutputMode.enabled` ati `intensity` ko ni ipa kankan, nigba ti yiyi `autoClarity` rẹ si tun wa. `outputMode.ts` di awọn ọrọ itọnisọna mu (`CAVEMAN_INSTRUCTION_BY_LANGUAGE`), ipadabọ akoonu ati oluranlọwọ ibi ti abẹrẹ nlo; injector `applyCavemanOutputMode()` tirẹ ko ni olupe iṣelọpọ.
 
-#### Bawo ni o ṣe n ṣiṣẹ
+#### Bi o ṣe n ṣiṣẹ
 
 Ipo yii kii ṣe titẹ titẹ sii. O ṣe afikun ohun amorindun itọnisọna si tọ eto (wo Bawo ni abẹrẹ ṣe n ṣiṣẹ ni isalẹ), ati eyikeyi ipo funmorawon titẹ sii ti a yan fun ibeere naa tun nṣiṣẹ lẹhinna, lori ara ti o gbe bulọọki bayi. Ṣaaju gbolohun awọn aala ti o pin ti gbogbo ipele pari pẹlu, ipele `full` Gẹẹsi ka:
 
@@ -449,7 +455,7 @@ A funmorawon konbo's** Ipo Ijade** toggle (`outputMode`, ipele ni `outputModeInt
 
 Caveman o wu mode loke ni awọn** julọ nikan-ara ona** . Ipele 4 ṣakopọ rẹ sinu katalogi kan ti awọn aza ti o wujade: `OUTPUT_STYLE_CATALOG` in `open-sse/services/compression/outputStyles/catalog.ts`. Ara kọọkan jẹ itọnisọna eto-kia ti o beere awoṣe funrararẹ fun iṣelọpọ ti o din owo; aza le wa ni sise papo ki o si ti wa ni itasi ni katalogi ibere.
 
-| Aṣa                                 | `id`            | Ohun ti o ṣe                                                                                                                                                                                                                              | Awọn ede itọnisọna                            |
+| Ara                                 | `id`            | Ohun ti o ṣe                                                                                                                                                                                                                              | Awọn ede itọnisọna                            |
 | ----------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | Ọrọ aṣiwadi                         | `terse-prose`   | Ju silẹ filler/articles/hedging; pa imọ nkan na gangan. Ọrọ kanna gẹgẹbi ipo abajade caveman julọ (itọkasi, ko tun-tẹ).                                                                                                                   | yo, pt-BR, es, de, fr, it, ru, zh, ja, id, vi |
 | Kekere koodu                        | `less-code`     | YAGNI akaba: iyipada iṣẹ ti o kere julọ, ko si awọn abstraction ti a ko beere.                                                                                                                                                            | yo, pt-BR, es, de, fr, it, ru, zh, ja, id, vi |
@@ -480,7 +486,7 @@ Lori ara ti ko ni eto `messages` (tabi pẹlu eyi ti o ṣofo), ko si akoonu for
 
 #### Bi o ṣe le mu ṣiṣẹ
 
-Ninu dasibodu:** Funmorawon Opo → funmorawon Eto** (`/dashboard/context/settings`), Abala awọn aza ti o wu jade: ọna kan fun ara pẹlu yiyi on/off ati yiyan ipele kan. Awọn ara abẹrẹ nigba ti funmorawon ara wa ni titan (olori oju-iwe, `enabled`). Awọn** Ifi-isọye-laifọwọyi** toggle jẹ lori awọn** Caveman** oju-iwe (`/dashboard/context/caveman`), ninu rẹ** Ipo Ijade** kaadi. Ni eto, atunto funmorawon duro yiyan bi:
+Ninu dasibodu naa:** Funmorawon Opo → funmorawon Eto** (`/dashboard/context/settings`), Abala awọn aza ti o wu jade: ọna kan fun ara pẹlu yiyi on/off ati yiyan ipele kan. Awọn ara abẹrẹ nigba ti funmorawon ara wa ni titan (olori oju-iwe, `enabled`). Awọn** Ifi-isọye-laifọwọyi** toggle jẹ lori awọn** Caveman** oju-iwe (`/dashboard/context/caveman`), ninu rẹ** Ipo Ijade** kaadi. Ni eto, atunto funmorawon duro yiyan bi:
 
 ```json
 {
@@ -502,8 +508,8 @@ Awọn ara × ede matrix ti wa ni pinned nipa `tests/unit/compression/output-sty
 `compressToolResult()` ni `open-sse/services/compression/toolResultCompressor.ts` ṣe compress ọrọ abajade-irinṣẹ pẹlu** 5 ogbon** . O gbiyanju wọn ni aṣẹ yii, ati ilana imuṣiṣẹ akọkọ ti ayẹwo rẹ baamu akoonu pinnu abajade:
 
 1. **`fileContent`** : akoonu ti 3 tabi diẹ ẹ sii awọn ila ninu eyiti o kere ju laini kan, ti o kọju ifọrọwerọ asiwaju, bẹrẹ pẹlu `import `, `export `, `function `, `class `, `const `, `let `, `var ` tabi `return ` (ọrọ koko pẹlu aaye kan), tabi pẹlu `if`, `for` tabi `while` ti o tẹle nipasẹ `(` tabi ` (` 2, ti o tẹle awọn ila 20s ti o kẹhin.
-2. **`grepSearch`** : akoonu pẹlu ni o kere kan ila ti awọn fọọmu `<path>:<digits>:`, ibi ti awọn ọrọ ṣaaju ki o to akọkọ oluṣafihan ni o ni ko si whitespace, ntọju nikan awon ila, ni julọ 30, atẹle nipa a kika eyikeyi siwaju sii ere-kere ati awọn akojọ ti awọn ti baamu awọn faili; gbogbo miiran ila ti wa ni silẹ. Laini iru kan ti to lati ṣe okunfa ilana naa, nitorinaa laini log kan ti o bẹrẹ pẹlu aami igba bii `12:30:45` tun ka.
-3. **`shellOutput`** : iṣẹjade ti o ni ọna ANSI CSI (`ESC[` lẹhinna awọn nọmba tabi awọn semicolons lẹhinna lẹta kan, gẹgẹbi ninu awọn koodu awọ) tabi `$` kan ti o tẹle nipasẹ aaye funfun nibikibi ninu ọrọ naa padanu awọn ilana wọnyẹn (awọn ona abayo miiran, gẹgẹbi `ESC[?25l` tabi eto akọle window OSC kan, ti wa ni ipamọ) ati tọju awọn laini 50 ti o kẹhin, pẹlu awọn laini ti o ṣubu leralera. Nitoripe ayẹwo yii nṣiṣẹ ṣaaju `json` ati `errorMessage`, JSON tabi asise aṣiṣe ti o ni iru iru `$` ko de ọdọ wọn nigba ti `shellOutput` wa ni titan.
+2. **`grepSearch`** : akoonu pẹlu ni o kere kan ila ti awọn fọọmu `<path>:<digits>:`, ibi ti awọn ọrọ ṣaaju ki o to akọkọ oluṣafihan ni o ni ko si whitespace, ntọju nikan awon ila, ni julọ 30, atẹle nipa a kika eyikeyi siwaju sii ere-kere ati awọn akojọ ti awọn ti baamu awọn faili; gbogbo miiran ila ti wa ni silẹ. Laini iru kan to lati ṣe okunfa ilana naa, nitorinaa laini log kan ti o bẹrẹ pẹlu aami igba bii `12:30:45` tun ka.
+3. **`shellOutput`** : iṣẹjade ti o ni ọna ANSI CSI (`ESC[` lẹhinna awọn nọmba tabi awọn semicolons lẹhinna lẹta kan, gẹgẹbi ninu awọn koodu awọ) tabi `$` kan ti o tẹle nipasẹ aaye funfun nibikibi ninu ọrọ naa padanu awọn ilana wọnyẹn (awọn ona abayo miiran, gẹgẹbi `ESC[?25l` tabi eto akọle window OSC kan, ti wa ni ipamọ) ati tọju awọn laini 50 ti o kẹhin, pẹlu awọn laini ti o ṣubu leralera. Nitoripe ayẹwo yii nṣiṣẹ ṣaaju `json` ati `errorMessage`, JSON tabi aṣiṣe aṣiṣe ti o ni iru `$` kan ko de ọdọ wọn nigba ti `shellOutput` wa ni titan.
 4. **`json`** : ẹru isanwo JSON kan ju awọn ohun kikọ 2,000 ti o bẹrẹ pẹlu `{` tabi `[` (lẹhin aaye funfun ti o yan) ati pe a ṣe akopọ: opo ti o ju awọn ohun 7 lọ ntọju awọn ohun 5 akọkọ ati awọn ohun 2 kẹhin ati kika lapapọ rẹ, ati pe ohun kan tọju awọn bọtini 20 akọkọ rẹ, pẹlu ohun itẹ-ẹiyẹ kọọkan tabi oniduro titobi ti a rọpo pẹlu `{…N keys}` kan (fun qear iye). `_remaining_<N>_keys` asami kika awọn bọtini silẹ ti o ti kọja akọkọ 20. Scalar iye ti wa ni dakọ odidi, ki ohun kan ti 20 bọtini tabi díẹ pẹlu ko si iteeye iye ti wa ni nikan tun-indented — a miniified ọkan jèrè ohun kikọ ki o si duro ko yipada.
 5. **`errorMessage`** : o wu ti o ni, nibikibi ati ni eyikeyi lẹta nla, `error:`, `error ` (ọrọ ti o tẹle pẹlu aaye kan, bi ni `no error found`), `[error]`, `exception:`, `exception `, `[exception]` tabi `traceback` ntọju laini akọkọ rẹ, awọn ila 10 tókàn ati 3 ti o kẹhin, pẹlu ami `… [N frames elided] …` ni aaye awọn ila laarin wọn. Aami naa han nikan nigbati diẹ sii ju awọn ila 13 tẹle laini akọkọ, nitorinaa abajade aṣiṣe ti awọn ila 14 tabi diẹ ko kuru (ni awọn ila 12 tabi 13 awọn ila 3 ti o kẹhin tun ti pa tẹlẹ).
 
@@ -515,9 +521,9 @@ Funmorawon abajade ọpa jẹ igbesẹ 1 ti ẹrọ ibinu (`compressAggressive()
 
 ### Pipeline tolera
 
-Awọn tolera mode nṣiṣẹ** ọpọ enjini ni ọkọọkan** — nigbagbogbo RTK akọkọ (60-90% awọn ifowopamọ lori iṣelọpọ irinṣẹ), lẹhinna Caveman lori ọrọ ti o ku (~ 46% awọn ifowopamọ titẹ sii). Ti a kọ, iyẹn ni** 78-95% yẹ ibiti** (wo Iṣiro Awọn ifowopamọ Igbesoke oke): awọn iwọn `1 - (1 - 0.60..0.90) × (1 - 0.46)` ≈ 89%.
+Awọn tolera mode nṣiṣẹ** ọpọ enjini ni ọkọọkan** — nigbagbogbo RTK akọkọ (60-90% awọn ifowopamọ lori iṣelọpọ irinṣẹ), lẹhinna Caveman lori ọrọ ti o ku (~ 46% awọn ifowopamọ titẹ sii). Ti a kọ, iyẹn ni** 78-95% yẹ ibiti** (wo Iṣiro Awọn ifowopamọ Igbesoke oke): awọn aropin `1 - (1 - 0.60..0.90) × (1 - 0.46)` ≈ 89%.
 
-#### Bawo ni o ṣe n ṣiṣẹ
+#### Bi o ṣe n ṣiṣẹ
 
 ```
 Input (1000 tokens)

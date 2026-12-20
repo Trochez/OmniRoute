@@ -485,13 +485,12 @@ scripts/
 | `cli-tools-manifest.json`                | ინტეგრირებული CLI ინსტრუმენტების მანიფესტი (`bin/cli/cli-manifest.mjs`)                                                                    |
 | `alibaba-free-tier-allowlist.json`       | Alibaba უფასო დონის მოდელების ნებადართული სია                                                                                              |
 | `ci/toolchain.json`                      | CI toolchain ვერსიები                                                                                                                      |
-| `quality/quality-baseline.json`          | მულტიმეტრიული რაკეტის საბაზისო ხაზი (გაშუქება, გაფრთხილებები, დუბლირება, ...)                                                              |
+| `quality/quality-baseline.json`          | მულტიმეტრიული რაკეტის საწყისი ხაზი (გაშუქება, გაფრთხილებები, დუბლირება, ...)                                                               |
 | `quality/*-baseline.json`                | გაყინული საბაზისო ხაზები ინდივიდუალური კარიბჭეებისთვის (სირთულე, დუბლირება, ფაილის ზომა, ტიპების შემოწმების ნაჭრები, ტესტის აღმოჩენა, ...) |
 | `quality/*-allowlist.json`               | კარიბჭის დაშვების სიები (დამოკიდებულებები, ლიცენზიები, AI მიკუთვნება, დავიწყებული და-ძმის ტესტები, ...)                                    |
 | `quality/eslint-suppressions.json`       | გაყინული ESLint ჩახშობა გამოიყენება `npm run lint` მიერ                                                                                    |
 | `quality/gate-manifest.json`             | კარიბჭის მანიფესტი შემოწმებულია `scripts/quality/gate-manifest.mjs` მიერ                                                                   |
 | `quality/vitest-exclusions.json`         | საკარანტინო ინვენტარი `vitest.quarantine.config.ts` სთვის                                                                                  |
-| `quality/skill-templates/`               | კანონიკური SKILL.md შაბლონები შემოწმებულია `scripts/quality/check-skill-contract.mjs` მიერ                                                 |
 | `quality/release-acceptance.schema.json` | გათავისუფლება-მიღების მტკიცებულების სქემა — იხილეთ [QUALITY_EVIDENCE_CONTRACT.md](QUALITY_EVIDENCE_CONTRACT.md)                            |
 | `release/`                               | Changelog-ის შეჯერება და wreq-js მშობლიური მანიფესტი, ლიცენზიის ინვენტარი და შენიშვნები                                                    |
 

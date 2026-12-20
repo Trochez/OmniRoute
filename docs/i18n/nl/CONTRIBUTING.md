@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Gebruik een kassa met een eigen afhankelijkheidsboom voor installatie. Om de npm-versie van CI te matchen, gebruikt u de pin in [config/ci/toolchain.json](config/ci/toolchain.json).
+Gebruik een kassa met een eigen afhankelijkheidsboom voor installatie. Om de npm-versie van CI te matchen, gebruikt u de pin in [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` bereidt het vergrendelde uitvoerbare Bun bestand voor, verifieert de geïnstalleerde native runtimes, synchroniseert `.env` en installeert Husky-hooks. Bereid het uitvoerbare bestand OpenCode voor voordat u de integratiesuite lokaal uitvoert.
 
@@ -43,17 +43,17 @@ Voer `npm run env:sync` uit om `.env` te maken op basis van de sjabloon of om on
 
 Belangrijkste variabelen voor ontwikkeling:
 
-| Variabel               | Ontwikkeling standaard      | Beschrijving                            |
-| ---------------------- | --------------------------- | --------------------------------------- |
-| `PORT`                 | `20128`                     | Serverpoort                             |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Basis URL voor frontend                 |
-| `JWT_SECRET`           | (gegenereerd bij opstarten) | JWT ondertekeningsgeheim                |
-| `INITIAL_PASSWORD`     | `CHANGEME`                  | Eerste inlogwachtwoord                  |
-| `APP_LOG_LEVEL`        | `info`                      | Niveau van breedsprakigheid registreren |
+| Variabel               | Ontwikkeling standaard      | Beschrijving                                                                                                                                       |
+| ---------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                     | Serverpoort                                                                                                                                        |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Basis URL voor frontend                                                                                                                            |
+| `JWT_SECRET`           | (gegenereerd bij opstarten) | JWT ondertekeningsgeheim                                                                                                                           |
+| `INITIAL_PASSWORD`     | _(uitgeschakeld)_           | Optioneel wachtwoord voor eerste keer opstarten; laat dit niet ingesteld voor de onboarding-wizard (eenmalig bootstrap-token in logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                      | Niveau van breedsprakigheid registreren                                                                                                            |
 
 ### Dashboardinstellingen
 
-Het dashboard biedt UI -schakelaars voor functies die ook kunnen worden geconfigureerd via omgevingsvariabelen:
+Het dashboard biedt UI -schakelaars voor functies die ook via omgevingsvariabelen kunnen worden geconfigureerd:
 
 | Locatie instellen          | Schakelaar                   | Beschrijving                                            |
 | -------------------------- | ---------------------------- | ------------------------------------------------------- |
@@ -420,7 +420,7 @@ Schrijf unittests in `tests/unit/` die minimaal het volgende afdekken:
 - [ ] Foutreacties worden verwerkt via `buildErrorBody()` / `sanitizeErrorMessage()` — geen onbewerkte stacktraces in responsbody's (zie [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Shell-opdrachten (`exec` / `spawn`) geven runtimewaarden door via `env`, niet via tekenreeksinterpolatie
 - [ ] Alle invoer gevalideerd met Zod-schema's
-- [ ] **Fragment** voor de changelog toegevoegd onder `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` voor gebruikersgerichte wijzigingen (zie [`changelog.d/README.md`](./changelog.d/README.md)) — bewerk `CHANGELOG.md` **niet** rechtstreeks; fragmenten worden bij een release samengevoegd en veroorzaken nooit conflicten tussen pull requests
+- [ ] **Fragment** voor de changelog toegevoegd onder `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` voor gebruikersgerichte wijzigingen (zie [`changelog.d/README.md`](../../../changelog.d/README.md)) — bewerk `CHANGELOG.md` **niet** rechtstreeks; fragmenten worden bij een release samengevoegd en veroorzaken nooit conflicten tussen pull requests
 - [ ] Documentatie bijgewerkt (indien van toepassing)
 - [ ] Geen nieuwe CodeQL- of Secret-Scanning-meldingen geopend, of elke melding afgewezen met een technische onderbouwing die verwijst naar het relevante document in `docs/security/`
 - [ ] Routes die onderliggende processen starten (`/api/mcp/`, `/api/cli-tools/runtime/`) geclassificeerd als `isLocalOnlyPath()` in `src/server/authz/routeGuard.ts` — zie [harde regel #15](docs/security/ROUTE_GUARD_TIERS.md)

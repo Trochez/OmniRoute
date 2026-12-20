@@ -59,9 +59,19 @@ Pracovný postup npm-publish už nezverejňuje priamo: spustí zbalený tarball 
 
 **Docker Hub `latest` (vyžaduje sa pri každom stabilnom zverejnení SemVer ):** pracovný postup `docker-publish` musí označiť** oboje** `X.Y.Z` a keď `should-promote-latest.sh` súhlasí, toto je najvyššia stabilná SemVer, `:latest` s** rovnaký digest** . Po vykonaní úlohy: Hub `latest` digest sa rovná novému SemVer digest a `last_updated` presunutý. Nenechávajte `:latest` na staršej zostave, kým poznámky k vydaniu hovoria o opravách, ktoré existujú iba na git. Rýchle spustenie vytvárania použite `:latest`; GitOps by mal naďalej pripínať `X.Y.Z`. Pozrite si [kanály vydania Docker](../guides/DOCKER_GUIDE.md#release-channels) a #10317.
 
-**Úložisko organizácie Docker Hub (`cheaperinference/omniroute`):** Docker Hub nemôže presúvať úložisko medzi mennými priestormi, takže `diegosouzapw/omniroute` uchováva svoju históriu sťahovania a každé vydanie a úloha `mirror-org-dockerhub` `docker-publish` skopíruje každú vydanú verziu (a `:latest` pri povýšení) zo `ghcr.io/cheaper-inference/omniroute` do organizačného úložiska. Potrebuje tajomstvá `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` ; bez nich zostane úloha zelená s upozornením „Docker Hub org mirror skipped“ a ostatné registre sa zverejnia normálne. Ak chcete neskôr zverejniť vydanú verziu, spustite** Akcie → Zrkadliť obrázok Docker do Docker Hub org → Spustiť pracovný postup** s `version=X.Y.Z` (a `promote_latest` pre najvyššiu stabilnú verziu): skopíruje existujúce obrázky, bez prestavby. Prehľad Docker centra tohto úložiska je nastavený ručne: API ktorý ho upravuje, odmieta prístupové tokeny organizácie.
+**Úložisko organizácie Docker Hub (`cheaperinference/omniroute`):** Docker Hub nemôže presúvať úložisko medzi mennými priestormi, takže `diegosouzapw/omniroute` uchováva svoju históriu sťahovania a každé vydanie a úloha `mirror-org-dockerhub` `docker-publish` skopíruje každú vydanú verziu (a `:latest` pri povýšení) zo `ghcr.io/cheaper-inference/omniroute` do organizačného úložiska. Potrebuje tajomstvá `DOCKERHUB_ORG_USERNAME` / `DOCKERHUB_ORG_TOKEN` ; bez nich úloha zostane zelená s upozornením „Docker Hub org mirror skipped“ a ostatné registre sa zverejnia normálne. Ak chcete neskôr zverejniť vydanú verziu, spustite** Akcie → Zrkadliť obrázok Docker do Docker Hub org → Spustiť pracovný postup** s `version=X.Y.Z` (a `promote_latest` pre najvyššiu stabilnú verziu): skopíruje existujúce obrázky, bez prestavby. Prehľad Docker centra tohto úložiska je nastavený ručne: API ktorý ho upravuje, odmieta prístupové tokeny organizácie. Prilepte obsah `deploy/dockerhub/README.md`, rovnakého súboru, aký odosiela pracovný postup publikovania do `diegosouzapw/omniroute`.
 
 Rovnaký pracovný postup tiež skopíruje každé vydanie do staršieho balíka GHCR `ghcr.io/diegosouzapw/omniroute` do 30. 6. 2027, takže inštalácie, ktoré sú k nemu stále pripojené, sa neustále aktualizujú; jeho index nesie popis "presunuté do `ghcr.io/cheaper-inference/omniroute`". Potrebuje tajomstvo `GHCR_LEGACY_TOKEN` (klasický osobný prístupový token `diegosouzapw` s `write:packages`); bez toho táto úloha preskočí s upozornením „Preskočené zrkadlo GHCR “.
+
+### Obrázok kandidáta na zmrazené vydanie
+
+`docker-publish` preskočí push do vetvy vydania, keď prestane byť predvolenou vetvou. Pred značkovaním spustite manuálne** obrázok kandidáta Docker** s `ref` nastaveným na vetvu zmrazeného vydania alebo úplné odovzdanie SHA. Pracovný postup vytvorí obrázok, otestuje prihlásenie a prístupové kľúče a predvolene uchováva obrázok ako artefakt na 3 dni bez jeho zverejnenia.
+
+### Obrázok DigitalOcean Marketplace
+
+Keď pracovný postup dosiahne predvolenú vetvu, [pracovný postup obrázkov DigitalOcean Marketplace](../../.github/workflows/digitalocean-marketplace.yml) môže nasledovať úspešne** Publikovať na Docker Hub** bežať na stabilnú značku. Premenná úložiska `DO_MARKETPLACE_AUTO` sa predvolene odošle manuálne iba vtedy, keď je deaktivovaná alebo `off`. Použite `build` pre snímku a HTTPS dymový test alebo `submit` tiež odošlite testovanú snímku na kontrolu. Automaticky spúšťa preskočenie verzií s existujúcou snímkou.
+
+Manuálne odošlite s uvoľnenou verziou na opätovné zostavenie. Predvolené zostavy `submit=false` a dymové testy; `submit=true` tiež odovzdá. Oba spúšťače vyžadujú zhodné súhrny pre značku uvoľnenia a `cheaperinference/omniroute:latest`. Poverenia a overenie záznamu nájdete v [súprave obrázkov](../../deploy/digitalocean/README.md).
 
 ## Zrýchlený režim pre hotfixy (štítok `hotfix`)
 
@@ -93,7 +103,7 @@ automaticky bez akéhokoľvek štítku.
 - [ ] Všetky otvorené položky Linear/issue pre túto verziu sú zatvorené alebo posunuté na ďalší míľnik
 - [ ] CI zelená na vetve `release/vX.Y.0`
 - [ ] V kóde nie sú žiadne značky `TODO(release)` : `grep -r "TODO(release)" src/ open-sse/`
-- [ ] Základný obrázok Docker je aktuálny (momentálne `node:24.15.0-trixie-slim`)
+- [ ] Docker `runtime-os` základný obrázok aktuálny (aktuálne `cgr.dev/chainguard/wolfi-base:latest@sha256:cc7d4006ee760d035bbfb8475cabbed324d2ee400bfce8972742a318608d31fd`)
 
 ### Verzia a denník zmien
 
@@ -103,7 +113,7 @@ automaticky bez akéhokoľvek štítku.
   - Aktualizuje odznaky README.md
 - [ ] Manuálne skontrolujte CHANGELOG.md a v prípade potreby vyčistite správy odovzdania
 - [ ] Uistite sa, že najnovšia sekcia semver v `CHANGELOG.md` sa rovná verzii `package.json`
-- [ ] Ponechajte `## [Unreleased]` ako prvú sekciu changelogu pre nadchádzajúcu prácu
+- [ ] Ponechajte si `## [Unreleased]` ako prvú sekciu changelogu pre nadchádzajúcu prácu
 - [ ] Aktualizácia `docs/openapi.yaml` → `info.version` sa musí rovnať verzii `package.json`
 
 ### Kvalita kódu

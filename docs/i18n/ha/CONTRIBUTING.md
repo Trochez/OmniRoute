@@ -33,9 +33,9 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Yi amfani da wurin biya tare da bishiyar dogaronta don shigarwa. Don daidaita sigar npm na CI, yi amfani da fil a cikin [config/ci/toolchain.json](config/ci/toolchain.json).
+Yi amfani da wurin biya tare da bishiyar dogaronta don shigarwa. Don daidaita sigar npm na CI, yi amfani da fil a cikin [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
-`setup:dev` tana shirya Bun ɗin da aka kulle, yana tabbatar da shigar lokacin aiki na asali, yana daidaita `.env`, kuma yana shigar da husky hooks. Shirya OpenCode wanda za'a iya aiwatarwa kafin gudanar da rukunin haɗin kai a cikin gida.
+`setup:dev` tana shirya Bun ɗin da aka kulle, yana tabbatar da shigar lokacin aiki na asali, yana daidaita `.env`, kuma yana shigar da hooks Husky. Shirya OpenCode mai aiwatarwa kafin gudanar da ɗakin haɗin kai a cikin gida.
 
 ```bash
 node scripts/ci/prepare-install-scripts.mjs --profile opencode-integration
@@ -48,13 +48,13 @@ Gudun `npm run env:sync` don ƙirƙirar `.env` daga samfuri ko ƙara abubuwan da
 
 Mabuɗin maɓalli don haɓakawa:
 
-| Mai canzawa            | Default na ci gaba       | Bayani                |
-| ---------------------- | ------------------------ | --------------------- |
-| `PORT`                 | `20128`                  | tashar jiragen ruwa   |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Tushen URL don gaba   |
-| `JWT_SECRET`           | (an ƙirƙira a farawa)    | JWT sa hannu          |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Kalmar shiga ta farko |
-| `APP_LOG_LEVEL`        | `info`                   | Shiga matakin magana  |
+| Mai canzawa            | Default na ci gaba       | Bayani                                                                                                                     |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | tashar jiragen ruwa                                                                                                        |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Tushen URL don gaba                                                                                                        |
+| `JWT_SECRET`           | (an ƙirƙira a farawa)    | JWT sa hannu                                                                                                               |
+| `INITIAL_PASSWORD`     | _(Ba a saita ba)_        | Kalmar wucewa ta farko ta zaɓi; bar unset ga mayen hawan jirgi (alamar bootstrap na lokaci ɗaya a cikin logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Shiga matakin magana                                                                                                       |
 
 ### Saitunan Dashboard
 
@@ -94,7 +94,7 @@ Gina mai ba da gudummawa yana aiwatar da ingantaccen tattarawa-kawai: baya haɗa
 | Jagora    | Abubuwan da ke ciki                                                       | Ana bin sawu |
 | --------- | ------------------------------------------------------------------------- | ------------ |
 | `src/`    | Tushen aikace-aikacen (TypeScript / TSX)                                  | Ee           |
-| `.build/` | Matsakaicin fitarwar — `next build` (gitignored, `distDir = .build/next`) | A'a          |
+| `.build/` | Matsakaicin fitarwa — `next build` (gitignored, `distDir = .build/next`)  | A'a          |
 | `dist/`   | Bundle — mai jigilar kaya wanda `assembleStandalone` ya tara (gitignored) | A'a          |
 
 Gina bututun wucewa guda ɗaya ne:
@@ -425,7 +425,7 @@ Rubuta unit tests a `tests/unit/` waɗanda aƙalla za su rufe:
 - [ ] Error responses suna bi ta `buildErrorBody()` / `sanitizeErrorMessage()` — babu raw stack traces a cikin response bodies (duba [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Shell commands (`exec` / `spawn`) suna aika runtime values ta `env`, ba ta hanyar string interpolation ba
 - [ ] An tantance dukkan inputs da Zod schemas
-- [ ] An ƙara **fragment** na changelog a ƙarƙashin `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` don canje-canjen da masu amfani za su gani (duba [`changelog.d/README.md`](./changelog.d/README.md)) — **kada** a gyara `CHANGELOG.md` kai tsaye; ana haɗa fragments lokacin release kuma ba sa taɓa cin karo tsakanin PRs
+- [ ] An ƙara **fragment** na changelog a ƙarƙashin `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` don canje-canjen da masu amfani za su gani (duba [`changelog.d/README.md`](../../../changelog.d/README.md)) — **kada** a gyara `CHANGELOG.md` kai tsaye; ana haɗa fragments lokacin release kuma ba sa taɓa cin karo tsakanin PRs
 - [ ] An sabunta takardu (idan ya dace)
 - [ ] Ba a buɗe sabbin faɗakarwar CodeQL / Secret-Scanning ba, ko kuma an yi watsi da kowannensu tare da hujjar fasaha mai nuni zuwa takardar `docs/security/` da ta dace
 - [ ] An rarraba routes da ke ƙaddamar da child processes (`/api/mcp/`, `/api/cli-tools/runtime/`) a matsayin `isLocalOnlyPath()` a cikin `src/server/authz/routeGuard.ts` — duba [Ƙa'ida Mai Tsauri #15](docs/security/ROUTE_GUARD_TIERS.md)

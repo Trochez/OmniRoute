@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Gunakan checkout dengan pohon ketergantungannya sendiri untuk instalasi. Untuk mencocokkan versi npm CI, gunakan pin di [config/ci/toolchain.json](config/ci/toolchain.json).
+Gunakan checkout dengan pohon ketergantungannya sendiri untuk instalasi. Untuk mencocokkan versi npm CI, gunakan pin di [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` menyiapkan Bun yang dapat dieksekusi yang terkunci, memverifikasi runtime asli yang diinstal, menyinkronkan `.env`, dan menginstal kait Husky. Siapkan OpenCode yang dapat dieksekusi sebelum menjalankan rangkaian integrasi secara lokal.
 
@@ -48,13 +48,13 @@ Jalankan `npm run env:sync` untuk membuat `.env` dari templat atau menambahkan e
 
 Variabel kunci untuk pengembangan:
 
-| Variabel               | Default Pengembangan      | Keterangan                  |
-| ---------------------- | ------------------------- | --------------------------- |
-| `PORT`                 | `20128`                   | Pelabuhan server            |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Basis URL untuk frontend    |
-| `JWT_SECRET`           | (dihasilkan saat startup) | rahasia penandatanganan JWT |
-| `INITIAL_PASSWORD`     | `CHANGEME`                | Kata sandi masuk pertama    |
-| `APP_LOG_LEVEL`        | `info`                    | Catat tingkat verbositas    |
+| Variabel               | Default Pengembangan      | Keterangan                                                                                                                     |
+| ---------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                 | `20128`                   | Pelabuhan server                                                                                                               |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`  | Basis URL untuk frontend                                                                                                       |
+| `JWT_SECRET`           | (dihasilkan saat startup) | rahasia penandatanganan JWT                                                                                                    |
+| `INITIAL_PASSWORD`     | _(tidak disetel)_         | Kata sandi boot pertama opsional; biarkan tidak disetel untuk wizard orientasi (token bootstrap satu kali di log off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                    | Catat tingkat verbositas                                                                                                       |
 
 ### Pengaturan Dasbor
 
@@ -112,7 +112,7 @@ npm run build
 
 > **catatan penerapan VPS :** direktori gambar jarak jauh `/usr/lib/node_modules/omniroute/app/` tidak berubah. Keterampilan penyebaran menyinkronkan konten `dist/` ke dalamnya. Hanya jalur keluaran build dalam repo yang dipindahkan (`app/` → `dist/`).
 
-URLs bawaan:
+URLs bawaan :
 
 - **Dasbor** : `http://localhost:20128/dashboard`
 - **API**: `http://localhost:20128/v1`
@@ -425,7 +425,7 @@ Tulis pengujian unit di `tests/unit/` yang sekurang-kurangnya mencakup:
 - [ ] Respons kesalahan diproses melalui `buildErrorBody()` / `sanitizeErrorMessage()` — tidak ada stack trace mentah dalam isi respons (lihat [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Perintah shell (`exec` / `spawn`) meneruskan nilai runtime melalui `env`, bukan melalui interpolasi string
 - [ ] Semua input divalidasi dengan skema Zod
-- [ ] **Fragmen** changelog ditambahkan di bawah `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` untuk perubahan yang terlihat oleh pengguna (lihat [`changelog.d/README.md`](./changelog.d/README.md)) — **jangan** mengedit `CHANGELOG.md` secara langsung; fragmen diagregasikan saat rilis dan tidak pernah berkonflik antar-PR
+- [ ] **Fragmen** changelog ditambahkan di bawah `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` untuk perubahan yang terlihat oleh pengguna (lihat [`changelog.d/README.md`](../../../changelog.d/README.md)) — **jangan** mengedit `CHANGELOG.md` secara langsung; fragmen diagregasikan saat rilis dan tidak pernah berkonflik antar-PR
 - [ ] Dokumentasi diperbarui (jika berlaku)
 - [ ] Tidak ada peringatan CodeQL / Secret-Scanning baru yang dibuka, atau setiap peringatan ditolak dengan justifikasi teknis yang merujuk pada dokumen `docs/security/` yang relevan
 - [ ] Rute yang menjalankan proses turunan (`/api/mcp/`, `/api/cli-tools/runtime/`) diklasifikasikan sebagai `isLocalOnlyPath()` dalam `src/server/authz/routeGuard.ts` — lihat [Aturan Ketat #15](docs/security/ROUTE_GUARD_TIERS.md)

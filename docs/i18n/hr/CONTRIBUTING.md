@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Koristite naplatu s vlastitim stablom ovisnosti za instalaciju. Za podudaranje CI-ove npm verzije, koristite pin u [config/ci/toolchain.json](config/ci/toolchain.json).
+Koristite naplatu s vlastitim stablom ovisnosti za instalaciju. Za podudaranje CI-ove npm verzije, koristite pin u [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` priprema zaključanu Bun izvršnu datoteku, provjerava instalirana izvorna vremena izvođenja, sinkronizira `.env` i instalira Husky kuke. Prije lokalnog pokretanja integracijskog paketa pripremite OpenCode izvršnu datoteku.
 
@@ -48,13 +48,13 @@ Pokrenite `npm run env:sync` da kreirate `.env` iz predloška ili dodate unose k
 
 Ključne varijable za razvoj:
 
-| Varijabilna            | Zadano za razvoj             | Opis                       |
-| ---------------------- | ---------------------------- | -------------------------- |
-| `PORT`                 | `20128`                      | Port poslužitelja          |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Baza URL za sučelje        |
-| `JWT_SECRET`           | (generira se pri pokretanju) | JWT signing secret         |
-| `INITIAL_PASSWORD`     | `CHANGEME`                   | Prva lozinka za prijavu    |
-| `APP_LOG_LEVEL`        | `info`                       | Razina opširnosti dnevnika |
+| Varijabilna            | Zadano za razvoj             | Opis                                                                                                                                                     |
+| ---------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                      | Port poslužitelja                                                                                                                                        |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`     | Baza URL za sučelje                                                                                                                                      |
+| `JWT_SECRET`           | (generira se pri pokretanju) | JWT signing secret                                                                                                                                       |
+| `INITIAL_PASSWORD`     | _(nije postavljeno)_         | Izborna lozinka za prvo pokretanje; ostavite nepostavljeno za čarobnjaka za uključivanje (jednokratni bootstrap token u zapisnicima bez povratne petlje) |
+| `APP_LOG_LEVEL`        | `info`                       | Razina opširnosti dnevnika                                                                                                                               |
 
 ### Postavke nadzorne ploče
 
@@ -424,7 +424,7 @@ Napišite jedinične testove u `tests/unit/` koji pokrivaju minimalno:
 - [ ] Odgovori o pogreškama prolaze kroz `buildErrorBody()` / `sanitizeErrorMessage()` — nema neobrađenih tragova stoga u tijelima odgovora (pogledajte [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Naredbe ljuske (`exec` / `spawn`) prosljeđuju vrijednosti tijekom izvođenja putem `env`, a ne interpolacijom niza
 - [ ] Svi su ulazni podaci validirani Zod shemama
-- [ ] **Fragment** dnevnika promjena dodan je u `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za promjene vidljive korisnicima (pogledajte [`changelog.d/README.md`](./changelog.d/README.md)) — **nemojte** izravno uređivati `CHANGELOG.md`; fragmenti se objedinjuju pri objavi izdanja i nikada ne uzrokuju sukobe među PR-ovima
+- [ ] **Fragment** dnevnika promjena dodan je u `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` za promjene vidljive korisnicima (pogledajte [`changelog.d/README.md`](../../../changelog.d/README.md)) — **nemojte** izravno uređivati `CHANGELOG.md`; fragmenti se objedinjuju pri objavi izdanja i nikada ne uzrokuju sukobe među PR-ovima
 - [ ] Dokumentacija je ažurirana (ako je primjenjivo)
 - [ ] Nisu otvorena nova upozorenja alata CodeQL / Secret-Scanning ili je svako odbačeno uz tehničko obrazloženje koje upućuje na relevantni dokument u `docs/security/`
 - [ ] Rute koje pokreću podređene procese (`/api/mcp/`, `/api/cli-tools/runtime/`) klasificirane su kao `isLocalOnlyPath()` u `src/server/authz/routeGuard.ts` — pogledajte [Strogo pravilo #15](docs/security/ROUTE_GUARD_TIERS.md)

@@ -382,6 +382,12 @@ Matsi-sane da matsawa shine** ko da yaushe a kan** — ba saitin da ake bukata. 
 
 OpenRouter yana ƙidaya a matsayin mai ba da caching kawai don ƙirar `anthropic/*` : Buƙatun lambar Claude suna kiyaye wuraren karya `cache_control` (4 a mafi yawan) kuma mai gadi yana kare prefix, yayin da kowane dangin OpenRouter (`openai/`, `google/`, `qwen/`,…) suna tsigewa kuma ba a tsare su.
 
+#### Ƙaddamar da ƙayyadaddun ƙayyadaddun ƙayyadaddun bayanai
+
+Mai badawa yayi daidai da prefix ta abun ciki, ba ta inda madaidaicin ke zama — amma wurin karya yana yanke shawarar wane prefix aka adana** kwata-kwata** . Lokacin da abokin ciniki ya motsa wurin hutunsa kowane juzu'i (Lambar Claude alama ce ta saƙo na biyu-zuwa-ƙarshe), canjin da ke nuna halaye daban-daban akan shinge mai alama yana samar da jikin wanda saƙon farko ke canzawa yayin da alamar ta ci gaba. Sa'an nan mai badawa ya yi daidai har zuwa ƙarshen ƙarshe wanda har yanzu yayi daidai da — yawanci tsarin yana faɗakar da — kuma ya sake lissafin komai bayansa.
+
+Matsi don haka dole ne ya tsaya a** aiki mai tsabta na abun ciki** : `cache_control` metadata ne da ake ɗauka ta hanyar da ba a taɓa taɓawa ba, ba dalili ba don tsallake shinge. Wannan doka ta ɗaure injunan aika saƙon; `session-dedup` (abin da aka riga aka aika wannan zaman), `read-lifecycle` (sai bayan wani lokaci read/write ya taɓa hanya ɗaya kawai) da kuma tsufa na ci gaba (tazarar juyawa) ba ayyukan saƙo ba ne kaɗai, wanda shine dalilin da ya sa waɗancan ids ke waje da deterministic memo whitelist (`open-sse/services/compression/resultMemo.ts:59`). `open-sse/services/compression/engines/rtk/index.ts` yana matsawa `tool_result` mai alama daidai kamar wanda ba a yiwa alama ba saboda wannan dalili (koma baya: `tests/unit/compression/rtk-cache-control-preserve.test.ts`), kuma yanki mai rai (`liveZone.ts`) yana aiwatar da ƙa'ida ɗaya matakin sama ta hanyar sake amfani da daskararre, prefix na byte-stable da lulluɓe kawai alamomin buƙatun yanzu.
+
 ### Cigaba Tsufa
 
 Dogayen tattaunawa suna tara saƙo da yawa, amma tsofaffin juyi sun zama marasa dacewa. module `progressiveAging.ts`** yana wulakanta saƙon ta hanyar nisa** (nisa da aka auna daga ƙarshen zance). Tare da abubuwan da aka aika (`verbatim: 2, light: 2, moderate: 3`):
@@ -415,7 +421,7 @@ const { messages: aged, saved } = applyAging(messages, {
 
 #### Lokacin amfani
 
-Ci gaba tsufa shine** ko da yaushe a kan** don yanayin `aggressive` — mataki na 2 ne na `compressAggressive()`. Yanayin Ultra baya gudanar da shi. Yana da tasiri musamman ga:
+Ci gaban tsufa shine** ko da yaushe a kan** don yanayin `aggressive` — mataki na 2 ne na `compressAggressive()`. Yanayin Ultra baya gudanar da shi. Yana da tasiri musamman ga:
 
 - Zaman coding na dogon lokaci
 - Tattaunawar kwanaki da yawa
@@ -423,7 +429,7 @@ Ci gaba tsufa shine** ko da yaushe a kan** don yanayin `aggressive` — mataki n
 
 ### Yanayin Fitar Caveman
 
-Yanayin fitarwa na Caveman yana ƙarawa** umarnin gaggawar tsarin** wanda ya tambayi samfurin da kansa don fitar da terse — matakin `lite` yana neman takaitacciyar amsoshi masu kiyaye cikakkun jimloli, `full` ya tambaye shi "ya amsa kamar mai kogo mai hankali", kuma `ultra` ya nemi fitar da wayar tarho; umarni kawai tambaya, ba za su iya ba da garanti ba. Buƙatun suna karɓar su ta hanyar `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`): `open-sse/handlers/chatCore.ts` ya fara warware zaɓin tare da shim-compat na baya (`resolveOutputStyleSelection()` a cikin `open-sse/services/compression/outputStyles/backCompat.ts`), wanda, yayin da `outputStyles` ba shi da komai, taswirar `cavemanOutputMode` mai kunnawa zuwa salon fitarwa `terse-prose` a `cavemanOutputMode.intensity` (duba Back-compat a ƙasa); Ana amfani da zaɓin `outputStyles` mara wofi kamar yadda yake, kuma `cavemanOutputMode.enabled` da `intensity` ba su da wani tasiri, yayin da `autoClarity` ɗinsa ke aiki. `outputMode.ts` yana riƙe da rubutun koyarwa (`CAVEMAN_INSTRUCTION_BY_LANGUAGE`), madaidaicin abun ciki da mataimakin sanyawa wanda allura ke amfani da shi; nasa allurar `applyCavemanOutputMode()` ba ta da mai kira.
+Yanayin fitarwa na Caveman yana ƙara** umarnin gaggawar tsarin** wanda ya tambayi samfurin da kansa don fitar da terse — matakin `lite` yana neman takaitacciyar amsoshi masu kiyaye cikakkun jimloli, `full` ya tambaye shi "ya amsa kamar mai kogo mai hankali", kuma `ultra` ya nemi fitar da wayar tarho; umarni kawai tambaya, ba za su iya ba da garanti ba. Buƙatun suna karɓar su ta hanyar `applyOutputStyles()` (`open-sse/services/compression/outputStyles/apply.ts`): `open-sse/handlers/chatCore.ts` ya fara warware zaɓin tare da shim-compat na baya (`resolveOutputStyleSelection()` a cikin `open-sse/services/compression/outputStyles/backCompat.ts`), wanda, yayin da `outputStyles` ba shi da komai, taswirar `cavemanOutputMode` mai kunnawa zuwa salon fitarwa `terse-prose` a `cavemanOutputMode.intensity` (duba Back-compat a ƙasa); Ana amfani da zaɓin `outputStyles` mara wofi kamar yadda yake, kuma `cavemanOutputMode.enabled` da `intensity` ba su da wani tasiri, yayin da `autoClarity` ɗinsa ke aiki. `outputMode.ts` yana riƙe da rubutun koyarwa (`CAVEMAN_INSTRUCTION_BY_LANGUAGE`), madaidaicin abun ciki da mataimakin sanyawa wanda allura ke amfani da shi; nasa allurar `applyCavemanOutputMode()` ba ta da mai kira.
 
 #### Yadda yake aiki
 
@@ -488,7 +494,7 @@ A jikin da ba tare da tsararrun `messages` ba (ko tare da fanko), babu abin da k
 
 #### Yadda ake kunnawa
 
-A cikin dashboard:** Matsawa Yanayin → Saitunan Matsi** (`/dashboard/context/settings`), Sashin salon fitarwa: jeri ɗaya kowane salo tare da jujjuyawar on/off da mai zaɓin matakin. Salon allura yayin da ake kunnawa da kanta (Mai sarrafa shafin, `enabled`). The** Kewaya Tsallake Kai** toggle yana kan** Caveman** shafi (`/dashboard/context/caveman`), a cikinsa** Yanayin fitarwa** kati. A tsarin tsari, tsarin matsawa yana ci gaba da zaɓi kamar:
+A cikin dashboard:** Matsawa Yanayin → Saitunan Matsi** (`/dashboard/context/settings`), Sashin salon fitarwa: jeri ɗaya a kowane salo tare da jujjuyawar on/off da mai zaɓin matakin. Salon allura yayin da ake kunnawa da kanta (Mai sarrafa shafin, `enabled`). The** Kewaya Tsallake Kai** toggle yana kan** Caveman** shafi (`/dashboard/context/caveman`), a cikinsa** Yanayin fitarwa** kati. A tsarin tsari, tsarin matsawa yana ci gaba da zaɓi kamar:
 
 ```json
 {

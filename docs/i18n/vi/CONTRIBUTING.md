@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Sử dụng thanh toán với cây phụ thuộc riêng để cài đặt. Để khớp với phiên bản npm của CI, hãy sử dụng mã pin trong [config/ci/toolchain.json](config/ci/toolchain.json).
+Sử dụng thanh toán với cây phụ thuộc riêng để cài đặt. Để khớp với phiên bản npm của CI, hãy sử dụng mã pin trong [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` chuẩn bị tệp thực thi Bun bị khóa, xác minh thời gian chạy gốc đã cài đặt, đồng bộ hóa `.env` và cài đặt móc Husky. Chuẩn bị tệp thực thi OpenCode trước khi chạy bộ tích hợp cục bộ.
 
@@ -43,13 +43,13 @@ Chạy `npm run env:sync` để tạo `.env` từ mẫu hoặc thêm các mục 
 
 Các biến chính cho sự phát triển:
 
-| Biến                   | Mặc định phát triển      | Sự miêu tả                         |
-| ---------------------- | ------------------------ | ---------------------------------- |
-| `PORT`                 | `20128`                  | Cổng máy chủ                       |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | URL cơ sở cho giao diện người dùng |
-| `JWT_SECRET`           | (được tạo khi khởi động) | bí mật ký JWT                      |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Mật khẩu đăng nhập lần đầu         |
-| `APP_LOG_LEVEL`        | `info`                   | Mức độ chi tiết của nhật ký        |
+| Biến                   | Mặc định phát triển      | Sự miêu tả                                                                                                                                |
+| ---------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Cổng máy chủ                                                                                                                              |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | URL cơ sở cho giao diện người dùng                                                                                                        |
+| `JWT_SECRET`           | (được tạo khi khởi động) | bí mật ký JWT                                                                                                                             |
+| `INITIAL_PASSWORD`     | _(chưa đặt)_             | Tùy chọn mật khẩu khởi động lần đầu; không đặt cho trình hướng dẫn giới thiệu (mã thông báo khởi động một lần trong nhật ký tắt vòng lặp) |
+| `APP_LOG_LEVEL`        | `info`                   | Mức độ chi tiết của nhật ký                                                                                                               |
 
 ### Cài đặt trang tổng quan
 
@@ -420,7 +420,7 @@ Viết các kiểm thử đơn vị trong `tests/unit/`, tối thiểu bao gồm
 - [ ] Các phản hồi lỗi được xử lý qua `buildErrorBody()` / `sanitizeErrorMessage()` — không đưa stack trace thô vào nội dung phản hồi (xem [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Các lệnh shell (`exec` / `spawn`) truyền giá trị tại thời điểm chạy qua `env`, không dùng phép nội suy chuỗi
 - [ ] Tất cả đầu vào đều được xác thực bằng schema Zod
-- [ ] Đã thêm **fragment** changelog vào `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` đối với các thay đổi ảnh hưởng đến người dùng (xem [`changelog.d/README.md`](./changelog.d/README.md)) — **không** chỉnh sửa trực tiếp `CHANGELOG.md`; các fragment được tổng hợp khi phát hành và không bao giờ gây xung đột giữa các PR
+- [ ] Đã thêm **fragment** changelog vào `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` đối với các thay đổi ảnh hưởng đến người dùng (xem [`changelog.d/README.md`](../../../changelog.d/README.md)) — **không** chỉnh sửa trực tiếp `CHANGELOG.md`; các fragment được tổng hợp khi phát hành và không bao giờ gây xung đột giữa các PR
 - [ ] Đã cập nhật tài liệu (nếu áp dụng)
 - [ ] Không phát sinh cảnh báo CodeQL / Secret-Scanning mới, hoặc mỗi cảnh báo đều đã được loại bỏ kèm giải thích kỹ thuật có tham chiếu đến tài liệu liên quan trong `docs/security/`
 - [ ] Các route khởi chạy tiến trình con (`/api/mcp/`, `/api/cli-tools/runtime/`) được phân loại là `isLocalOnlyPath()` trong `src/server/authz/routeGuard.ts` — xem [Quy tắc bắt buộc #15](docs/security/ROUTE_GUARD_TIERS.md)

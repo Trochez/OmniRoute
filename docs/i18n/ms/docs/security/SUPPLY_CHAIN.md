@@ -10,13 +10,13 @@ OmniRoute menerbitkan artifak npm + Docker. Gerbang ini menyediakan pengimbasan 
 | -------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------- | --------------------------- | -------------------------------------------------------- |
 | asal SLSA (npm)      | `npm --provenance` (OIDC)                                                                    | `npm-publish.yml`                             | hanya jika penerbitan gagal | lencana npmjs / `npm audit signatures`                   |
 | SBOM npm             | `@cyclonedx/cyclonedx-npm`                                                                   | `npm-publish.yml`                             | hanya jika generasi gagal   | Keluarkan artifak + aset                                 |
-| gambar SBOM          | `anchore/sbom-action` (syft)                                                                 | `docker-publish.yml` (bercantum)              | nasihat                     | artifak CycloneDX                                        |
+| gambar SBOM          | `anchore/sbom-action` (syft)                                                                 | `docker-publish.yml` (bercantum)              | nasihat                     | aliran kerja CycloneDX menjalankan artifak               |
 | pengesahan imej SBOM | BuildKit melalui `docker/build-push-action` (`sbom: generator=…`, pengimbas syft disematkan) | `docker-publish.yml` (bina, kesemua 4 varian) | hanya jika binaan gagal     | SPDX SBOM dilampirkan pada indeks imej dalam pendaftaran |
 | Pengesahan imej asal | BuildKit melalui `docker/build-push-action` (`provenance: mode=max`)                         | `docker-publish.yml` (bina, kesemua 4 varian) | hanya jika binaan gagal     | SLSA asal dilampirkan pada indeks imej dalam pendaftaran |
 | Trivy CVE (SARIF)    | `aquasecurity/trivy-action`                                                                  | `docker-publish.yml` (bercantum)              | nasihat                     | SARIF (HIGH+CRITICAL) → Tab Keselamatan                  |
 | Trivy CRITICAL gate  | `aquasecurity/trivy-action`                                                                  | `docker-publish.yml` (bercantum)              | **menyekat**                | `exit-code: '1'` pada CRITICAL boleh diperbaiki          |
 | osv vulnCount        | `osv-scanner` (`check:vuln-ratchet --ratchet`)                                               | `ci.yml` (`quality-extended`)                 | **menyekat**                | ratchet `metrics.vulnCount` (arah:bawah)                 |
-| OpenSSF Scorecard    | `ossf/scorecard-action`                                                                      | `scorecard.yml` (cron)                        | nasihat                     | SARIF → + keselamatan                                    |
+| OpenSSF Kad Skor     | `ossf/scorecard-action`                                                                      | `scorecard.yml` (cron)                        | nasihat                     | SARIF → + keselamatan                                    |
 
 Kedua-dua `audit:deps` dan `check:vuln-ratchet` melangkau nasihat yang diliputi oleh entri yang disemak dan tamat tempoh dalam `config/quality/dependency-audit-exceptions.json` (laluan dev sahaja, nasihat tersenarai dan tidak kritikal sahaja). Lihat `docs/architecture/QUALITY_GATES.md` → "Pengecualian nasihat pergantungan".
 
@@ -24,7 +24,7 @@ Imej CVE ratchet menggunakan** dua langkah** dalam `docker-publish.yml`: langkah
 
 ## Mengesahkan pengesahan imej
 
-SPDX SBOM yang disahkan meliputi peringkat imej akhir, iaitu lalai BuildKit. Tugas `merge` masih menggunakan `anchore/sbom-action` untuk menerbitkan CycloneDX SBOM pelengkap sebagai artifak jalankan aliran kerja untuk versi selain `main`.
+SPDX SBOM yang disahkan meliputi peringkat imej akhir, iaitu lalai BuildKit. Tugas `merge` masih menggunakan `anchore/sbom-action` untuk menerbitkan CycloneDX SBOM pelengkap sebagai artifak jalankan aliran kerja untuk versi selain `main`. Ia tidak dilampirkan pada Keluaran GitHub : kerja hanya mempunyai `contents: read`, jadi muat naik keluaran tindakan dimatikan.
 
 Gantikan `<version>` dengan versi yang diterbitkan yang termasuk pengesahan dan jalankan arahan ini.
 

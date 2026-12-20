@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Pro instalaci použijte pokladnu s vlastním stromem závislostí. Chcete-li odpovídat verzi npm CI, použijte pin v [config/ci/toolchain.json](config/ci/toolchain.json).
+Pro instalaci použijte pokladnu s vlastním stromem závislostí. Chcete-li odpovídat verzi npm CI, použijte pin v [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` připraví zamčený spustitelný soubor Bun, ověří nainstalovaná nativní runtime, synchronizuje `.env` a nainstaluje Husky hooks. Před lokálním spuštěním integrační sady připravte spustitelný soubor OpenCode.
 
@@ -43,13 +43,13 @@ Spuštěním `npm run env:sync` vytvořte `.env` ze šablony nebo přidejte chyb
 
 Klíčové proměnné pro vývoj:
 
-| Variabilní             | Výchozí vývoj               | Popis                        |
-| ---------------------- | --------------------------- | ---------------------------- |
-| `PORT`                 | `20128`                     | Port serveru                 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Základní URL pro frontend    |
-| `JWT_SECRET`           | (vygenerováno při spuštění) | JWT podpisové tajemství      |
-| `INITIAL_PASSWORD`     | `CHANGEME`                  | První přihlašovací heslo     |
-| `APP_LOG_LEVEL`        | `info`                      | Zaznamenat úroveň výřečnosti |
+| Variabilní             | Výchozí vývoj               | Popis                                                                                                                                     |
+| ---------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                     | Port serveru                                                                                                                              |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Základní URL pro frontend                                                                                                                 |
+| `JWT_SECRET`           | (vygenerováno při spuštění) | JWT podpisové tajemství                                                                                                                   |
+| `INITIAL_PASSWORD`     | _(nenastaveno)_             | Volitelné heslo pro první spuštění; ponechat nenastavené pro průvodce onboarding (jednorázový bootstrap token v protokolech off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                      | Zaznamenat úroveň výřečnosti                                                                                                              |
 
 ### Nastavení řídicího panelu
 
@@ -86,13 +86,13 @@ Sestavení přispěvatele provádí ověření pouze při kompilaci: nesestavuje
 
 ### Sestavit rozložení výstupu
 
-| Adresář   | Obsah                                                                    | Sledováno |
-| --------- | ------------------------------------------------------------------------ | --------- |
-| `src/`    | Zdroj aplikace (TypeScript / TSX)                                        | Ano       |
-| `.build/` | Meziprodukty — `next build` výstup (gitignored, `distDir = .build/next`) | Žádný     |
-| `dist/`   | Odesílatelný balíček — sestavený `assembleStandalone` (gitignorováno)    | Žádný     |
+| Adresář   | Obsah                                                                 | Sledováno |
+| --------- | --------------------------------------------------------------------- | --------- |
+| `src/`    | Zdroj aplikace (TypeScript / TSX)                                     | Ano       |
+| `.build/` | Mezilehlý výstup — `next build` (gitignored, `distDir = .build/next`) | Žádný     |
+| `dist/`   | Odesílatelný balíček — sestavený `assembleStandalone` (gitignorováno) | Žádný     |
 
-Sestavení potrubí je jeden průchod:
+Sestavovací kanál je jeden průchod:
 
 ```
 npm run build
@@ -420,7 +420,7 @@ Napište unit testy v `tests/unit/`, které budou pokrývat minimálně:
 - [ ] Cesta chybových odpovědí přes `buildErrorBody()` / `sanitizeErrorMessage()` — žádné nezpracované trasování zásobníku v těle odpovědi (viz [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Příkazy shellu (`exec` / `spawn`) předávají hodnoty za běhu prostřednictvím `env`, nikoli pomocí řetězcové interpolace
 - [ ] Všechny vstupy byly ověřeny pomocí schémat Zod
-- [ ] Seznam změn** fragment** přidáno pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` pro změny orientované na uživatele (viz [`changelog.d/README.md`](./changelog.d/README.md) ) — do** ne** editovat `CHANGELOG.md` přímo; fragmenty jsou agregovány v době vydání a nikdy nejsou v konfliktu mezi PRs
+- [ ] Seznam změn** fragment** přidáno pod `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` pro změny orientované na uživatele (viz [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** ne** editovat `CHANGELOG.md` přímo; fragmenty jsou agregovány v době vydání a nikdy nejsou v konfliktu mezi PRs
 - [ ] Aktualizace dokumentace (pokud existuje)
 - [ ] No new CodeQL / Secret-Scanning alerts opened, or each one dismissed with technical justification referencing the relevant `docs/security/` doc
 - [ ] Cesty, které vytvářejí podřízené procesy (`/api/mcp/`, `/api/cli-tools/runtime/`) klasifikované jako `isLocalOnlyPath()` v `src/server/authz/routeGuard.ts` — viz [tvrdé pravidlo #15](docs/security/ROUTE_GUARD_TIERS.md)

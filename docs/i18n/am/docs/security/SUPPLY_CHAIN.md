@@ -10,7 +10,7 @@ OmniRoute npm + Docker ቅርሶችን ያትማል። እነዚህ በሮች �
 | --------------------- | ------------------------------------------------------------------------------- | ---------------------------------------- | ----------------- | ---------------------------------------------------- |
 | SLSA provenance (npm) | `npm --provenance` (OIDC)                                                       | `npm-publish.yml`                        | ማተም ካልተሳካ ብቻ      | ባጅ npmjs / `npm audit signatures`                    |
 | SBOM npm              | `@cyclonedx/cyclonedx-npm`                                                      | `npm-publish.yml`                        | ትውልድ ካልተሳካ ብቻ ነው። | + አርቲፊክትን ይልቀቁ                                       |
-| SBOM ምስል              | `anchore/sbom-action` (ሲፍት)                                                     | `docker-publish.yml` (አዋህድ)              | ምክር               | CycloneDX artifact                                   |
+| SBOM ምስል              | `anchore/sbom-action` (ሲፍት)                                                     | `docker-publish.yml` (አዋህድ)              | ምክር               | CycloneDX የስራ ፍሰት አሂድ ቅርስ                            |
 | SBOM ምስል ማረጋገጫ        | BuildKit በ `docker/build-push-action` በኩል (`sbom: generator=…`፣ የተሰካ syft ስካነር) | `docker-publish.yml` (ግንባታ፣ ሁሉም 4 ተለዋጮች) | ግንባታ ካልተሳካ ብቻ     | SPDX SBOM በመዝገቡ ውስጥ ካለው የምስል መረጃ ጠቋሚ ጋር ተያይዟል።       |
 | የፕሮቬንሽን ምስል ማረጋገጫ     | BuildKit በ `docker/build-push-action` (`provenance: mode=max`)                  | `docker-publish.yml` (ግንባታ፣ ሁሉም 4 ተለዋጮች) | ግንባታ ካልተሳካ ብቻ     | SLSA provenance በመዝገቡ ውስጥ ካለው የምስል መረጃ ጠቋሚ ጋር ተያይዟል። |
 | Trivy CVE (SARIF)     | `aquasecurity/trivy-action`                                                     | `docker-publish.yml` (አዋህድ)              | ምክር               | SARIF (HIGH+CRITICAL) → የደህንነት ትር                    |
@@ -24,7 +24,7 @@ OmniRoute npm + Docker ቅርሶችን ያትማል። እነዚህ በሮች �
 
 ## የምስል ማረጋገጫዎችን በማረጋገጥ ላይ
 
-የተረጋገጠው SPDX SBOM የመጨረሻውን የምስል ደረጃ ይሸፍናል, እሱም የ BuildKit ነባሪ ነው. የ `merge` ስራ አሁንም `anchore/sbom-action` ይጠቀማል `main` ሌላ ላሉ ስሪቶች እንደ የስራ ሂደት አሂድ ቅርስ ተጨማሪ ለማተም CycloneDX SBOM ።
+የተረጋገጠው SPDX SBOM የመጨረሻውን የምስል ደረጃ ይሸፍናል, እሱም የ BuildKit ነባሪ ነው. የ `merge` ስራ አሁንም `anchore/sbom-action` ይጠቀማል `main` ሌላ ላሉ ስሪቶች እንደ የስራ ሂደት አሂድ ቅርስ ተጨማሪ ለማተም CycloneDX SBOM ። ከ GitHub መልቀቂያ ጋር አልተያያዘም፡ ስራው `contents: read` ብቻ ነው ያለው፣ ስለዚህ የእርምጃው ልቀት ሰቀላ ጠፍቷል።
 
 ምስክርነቶችን ባካተተ እና በታተመ እትም ዝቃን `<version>` እና እነዚህን ትዕዛዞች ያሂዱ።
 

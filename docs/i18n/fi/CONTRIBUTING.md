@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Käytä asennuksessa kassaa, jossa on oma riippuvuuspuu. Yhdistä CI npm-versio käyttämällä nastaa [config/ci/toolchain.json](config/ci/toolchain.json) :ssä.
+Käytä asennuksessa kassaa, jossa on oma riippuvuuspuu. Yhdistä CI npm-versio käyttämällä nastaa [config/ci/toolchain.json](../../../config/ci/toolchain.json) :ssä.
 
 `setup:dev` valmistelee lukitun Bun suoritettavan tiedoston, tarkistaa asennetut alkuperäiset ajonajat, synkronoi `.env` ja asentaa Husky-koukut. Valmistele OpenCode suoritettava tiedosto ennen kuin suoritat integrointiohjelmiston paikallisesti.
 
@@ -43,13 +43,13 @@ Suorita `npm run env:sync` luodaksesi `.env` mallista tai lisää puuttuvia merk
 
 Keskeiset muuttujat kehitystä varten:
 
-| Muuttuva               | Kehityksen oletusarvo               | Kuvaus                          |
-| ---------------------- | ----------------------------------- | ------------------------------- |
-| `PORT`                 | `20128`                             | Palvelimen portti               |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`            | Base URL käyttöliittymälle      |
-| `JWT_SECRET`           | (syntynyt käynnistyksen yhteydessä) | JWT allekirjoituksen salaisuus  |
-| `INITIAL_PASSWORD`     | `CHANGEME`                          | Ensimmäinen kirjautumissalasana |
-| `APP_LOG_LEVEL`        | `info`                              | Lokin sanallisuustaso           |
+| Muuttuva               | Kehityksen oletusarvo               | Kuvaus                                                                                                                                                       |
+| ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `PORT`                 | `20128`                             | Palvelimen portti                                                                                                                                            |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`            | Base URL käyttöliittymälle                                                                                                                                   |
+| `JWT_SECRET`           | (syntynyt käynnistyksen yhteydessä) | JWT allekirjoituksen salaisuus                                                                                                                               |
+| `INITIAL_PASSWORD`     | _(unset)_                           | Valinnainen ensimmäisen käynnistyksen salasana; jätä määrittämättä ohjattuun käyttöönottotoimintoon (kertakäyttöinen bootstrap-tunnus lokeissa off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                              | Lokin sanallisuustaso                                                                                                                                        |
 
 ### Kojelaudan asetukset
 
@@ -82,7 +82,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-Osallistujan koontiversio suorittaa vain käännöstarkistuksen: se ei kokoa itsenäistä jakelua tai rakenna valinnaisia alkuperäisiä pakkausresursseja. Käytä tavallista tuotantoversiota, kun sinun on vahvistettava lähetettävä paketti.
+Osallistujan koontiversio suorittaa vain käännöstarkistuksen: se ei kokoa itsenäistä jakelua tai rakenna valinnaisia alkuperäisiä pakkausresursseja. Käytä tavallista tuotantokoontiversiota, kun sinun on vahvistettava lähetettävä paketti.
 
 ### Rakenna lähtöasettelu
 
@@ -103,7 +103,7 @@ npm run build
 
 `npm run build:release` lisäksi puhdistaa ensin molemmat hakemistot ja kirjoittaa `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) käyttöönoton eheyden vartijaksi.
 
-`npm run build:contributor` käyttää vain backend-koontiprofiilia. Se poistaa väliaikaisesti kojelaudan UI -tiedostot rakentamisen aikana, säilyttää API -reitinkäsittelijät ja palauttaa alkuperäiset tiedostot rakentamisen jälkeen. Käytä `npm run build` komentoa muutoksiin, jotka vaikuttavat kojelautaan UI tai täyden julkaisun vahvistukseen; avustajaprofiili ei korvaa julkaisuversiota.
+`npm run build:contributor` käyttää vain backend-koontiprofiilia. Se sulkee väliaikaisesti kojelaudan UI -tiedostot rakentamisen aikana, säilyttää API -reitinkäsittelijät ja palauttaa alkuperäiset tiedostot rakentamisen jälkeen. Käytä `npm run build` komentoa muutoksiin, jotka vaikuttavat kojelautaan UI tai täyden julkaisun vahvistukseen; avustajaprofiili ei korvaa julkaisuversiota.
 
 > **VPS deploy huomautus:** etäkuvahakemisto `/usr/lib/node_modules/omniroute/app/` on muuttumaton. Käyttöönottotaidot rsynkronoivat `dist/` n sisällön siihen. Vain repossa olevan koontiversion lähtöpolku siirrettiin (`app/` → `dist/`).
 
@@ -419,7 +419,7 @@ Kirjoita hakemistoon `tests/unit/` yksikkötestit, jotka kattavat vähintään s
 - [ ] Virhevastaukset käsitellään `buildErrorBody()`- / `sanitizeErrorMessage()`-funktioiden kautta — vastausten sisältö ei sisällä käsittelemättömiä pinojälkiä (katso [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Komentotulkin komennot (`exec` / `spawn`) välittävät ajonaikaiset arvot `env`-muuttujan kautta, eivät merkkijonointerpolaatiolla
 - [ ] Kaikki syötteet validoitu Zod-skeemoilla
-- [ ] Käyttäjille näkyvistä muutoksista lisätty muutoslokin **katkelma** hakemistoon `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` (katso [`changelog.d/README.md`](./changelog.d/README.md)) — älä muokkaa `CHANGELOG.md`-tiedostoa suoraan; katkelmat yhdistetään julkaisuhetkellä, eivätkä ne koskaan aiheuta ristiriitoja PR:ien välillä
+- [ ] Käyttäjille näkyvistä muutoksista lisätty muutoslokin **katkelma** hakemistoon `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` (katso [`changelog.d/README.md`](../../../changelog.d/README.md)) — älä muokkaa `CHANGELOG.md`-tiedostoa suoraan; katkelmat yhdistetään julkaisuhetkellä, eivätkä ne koskaan aiheuta ristiriitoja PR:ien välillä
 - [ ] Dokumentaatio päivitetty (tarvittaessa)
 - [ ] Uusia CodeQL- tai Secret-Scanning-hälytyksiä ei ole avattu, tai jokainen niistä on kuitattu teknisellä perustelulla, jossa viitataan asianmukaiseen `docs/security/`-dokumenttiin
 - [ ] Aliprosesseja käynnistävät reitit (`/api/mcp/`, `/api/cli-tools/runtime/`) luokiteltu `isLocalOnlyPath()`-funktion avulla tiedostossa `src/server/authz/routeGuard.ts` — katso [ehdoton sääntö #15](docs/security/ROUTE_GUARD_TIERS.md)

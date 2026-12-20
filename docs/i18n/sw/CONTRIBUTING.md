@@ -15,7 +15,7 @@ Thank you for your interest in contributing! This guide covers everything you ne
 - **Node.js** `>=22.22.2 <23`, au `>=24.0.0 <27` (inapendekezwa: 24 LTS)
 - **npm** 10 +
 
-> **Windows na Node 24:** tumia toleo la sasa la kiraka 24 LTS (angalau 24.20.0). Matoleo ya awali yanaweza kuacha baada ya majaribio ya mafanikio wakati `--test-force-exit` inafunga mchakato. Node's [Windows libuv fix](https://github.com/nodejs/node/pull/61999) inashughulikia ajali hii ya wakati wa utekelezaji; weka madai ya jaribio na ukaguzi wa kuondoka kwa mkimbiaji umewashwa.
+> **Windows na Node 24:** tumia toleo la sasa la kiraka 24 LTS (angalau 24.20.0). Matoleo ya awali yanaweza kuacha baada ya majaribio ya mafanikio wakati `--test-force-exit` inafunga mchakato. Node's [Windows libuv fix](https://github.com/nodejs/node/pull/61999) inashughulikia ajali hii ya wakati wa kukimbia; weka madai ya jaribio na ukaguzi wa kuondoka kwa mkimbiaji umewashwa.
 
 - **Git**
 
@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Tumia malipo na mti wake wa utegemezi kwa usakinishaji. Ili kulinganisha toleo la npm la CI, tumia kipini katika [config/ci/toolchain.json](config/ci/toolchain.json).
+Tumia malipo na mti wake wa utegemezi kwa usakinishaji. Ili kulinganisha toleo la npm la CI, tumia kipini katika [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` hutayarisha Bun iliyofungwa inayoweza kutekelezeka, huthibitisha nyakati za asili zilizosakinishwa, kusawazisha `.env`, na kusakinisha vilabu vya Husky. Tayarisha OpenCode inayoweza kutekelezeka kabla ya kuendesha kitengo cha ujumuishaji ndani ya nchi.
 
@@ -43,13 +43,13 @@ Endesha `npm run env:sync` ili kuunda `.env` kutoka kwa kiolezo au kuongeza main
 
 Vigezo kuu vya maendeleo:
 
-| Inaweza kubadilika     | Chaguomsingi la Maendeleo      | Maelezo                       |
-| ---------------------- | ------------------------------ | ----------------------------- |
-| `PORT`                 | `20128`                        | Mlango wa seva                |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`       | Msingi URL kwa frontend       |
-| `JWT_SECRET`           | (iliyotolewa wakati wa kuanza) | JWT kusaini siri              |
-| `INITIAL_PASSWORD`     | `CHANGEME`                     | Nenosiri la kwanza la kuingia |
-| `APP_LOG_LEVEL`        | `info`                         | Kiwango cha kitenzi cha logi  |
+| Inaweza kubadilika     | Chaguomsingi la Maendeleo      | Maelezo                                                                                                                                            |
+| ---------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                        | Mlango wa seva                                                                                                                                     |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`       | Msingi URL kwa frontend                                                                                                                            |
+| `JWT_SECRET`           | (iliyotolewa wakati wa kuanza) | JWT kusaini siri                                                                                                                                   |
+| `INITIAL_PASSWORD`     | _(haijawekwa)_                 | Nenosiri la hiari la boot ya kwanza; acha bila kuwekwa kwa mchawi wa upandaji (ishara ya wakati mmoja ya bootstrap kwenye kumbukumbu bila kitanzi) |
+| `APP_LOG_LEVEL`        | `info`                         | Kiwango cha kitenzi cha logi                                                                                                                       |
 
 ### Mipangilio ya Dashibodi
 
@@ -420,7 +420,7 @@ Andika majaribio ya vipengele katika `tests/unit/` yanayojumuisha angalau:
 - [ ] Majibu ya hitilafu yanapitia `buildErrorBody()` / `sanitizeErrorMessage()` — hakuna stack traces ghafi katika response bodies (tazama [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Amri za shell (`exec` / `spawn`) hupitisha thamani za wakati wa utekelezaji kupitia `env`, si kupitia string interpolation
 - [ ] Ingizo zote zimethibitishwa kwa Zod schemas
-- [ ] **Kipande** cha changelog kimeongezwa chini ya `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` kwa mabadiliko yanayoonekana kwa watumiaji (tazama [`changelog.d/README.md`](./changelog.d/README.md)) — **usihariri** `CHANGELOG.md` moja kwa moja; vipande huunganishwa wakati wa toleo na kamwe havikinzani kati ya PRs
+- [ ] **Kipande** cha changelog kimeongezwa chini ya `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` kwa mabadiliko yanayoonekana kwa watumiaji (tazama [`changelog.d/README.md`](../../../changelog.d/README.md)) — **usihariri** `CHANGELOG.md` moja kwa moja; vipande huunganishwa wakati wa toleo na kamwe havikinzani kati ya PRs
 - [ ] Nyaraka zimesasishwa (ikiwa inahusika)
 - [ ] Hakuna arifa mpya za CodeQL / Secret-Scanning zilizofunguliwa, au kila moja imekataliwa kwa uhalalisho wa kiufundi unaorejelea hati husika ya `docs/security/`
 - [ ] Routes zinazoanzisha child processes (`/api/mcp/`, `/api/cli-tools/runtime/`) zimeainishwa kama `isLocalOnlyPath()` katika `src/server/authz/routeGuard.ts` — tazama [Kanuni Kali #15](docs/security/ROUTE_GUARD_TIERS.md)
