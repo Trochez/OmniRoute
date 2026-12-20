@@ -27,6 +27,9 @@ function result(o: Partial<ExerciseResult>): ExerciseResult {
     modelId: "gpt-4o-mini",
     providerId: "openai",
     outcome: "correct",
+    semanticStatus: "correct",
+    transportStatus: "ok",
+    usageStatus: "reported",
     answer: "386",
     detail: "exact match",
     latencyMs: 100,
@@ -45,7 +48,10 @@ describe("seeded reproducible exercise selection", () => {
   it("same seed + profile selects the same exercise sequence", () => {
     const a = selectExercisesForProfile(MICROBENCH_PROFILES.nano, "seed-42");
     const b = selectExercisesForProfile(MICROBENCH_PROFILES.nano, "seed-42");
-    assert.deepEqual(a.map((e) => e.id), b.map((e) => e.id));
+    assert.deepEqual(
+      a.map((e) => e.id),
+      b.map((e) => e.id)
+    );
   });
 
   it("larger profile selects at least as many exercises", () => {
@@ -55,7 +61,17 @@ describe("seeded reproducible exercise selection", () => {
   });
 });
 describe("answer validators", () => {
-  const ex = { id: "mb-math-001", task: "math", prompt: "p", expected: "386", allowAbstention: false, seedVariant: "v", approxTokens: 5 };
+  const ex = {
+    id: "mb-math-001",
+    task: "math",
+    prompt: "p",
+    expected: "386",
+    allowAbstention: false,
+    difficulty: "easy" as const,
+    parameterized: null,
+    seedVariant: "v",
+    approxTokens: 5,
+  };
   it("ExactMatch: different answer is classified wrong", () => {
     const w = new ExactMatchValidator().validate("999", "386", ex);
     assert.equal(w.outcome, "wrong");
@@ -64,15 +80,26 @@ describe("answer validators", () => {
 });
 
 // Additional tests for scoring and ranking
-describe('model scoring and ranking', () => {
-  it('computes composite score with mixed outcomes', () => {
+describe("model scoring and ranking", () => {
+  it("computes composite score with mixed outcomes", () => {
     const mixed = [
-      result({ outcome: 'correct' }),
-      result({ outcome: 'fabricated' }),
-      result({ outcome: 'transport_failure' }),
-      result({ outcome: 'missing_usage', usageMissing: true, inputTokens: null, outputTokens: null, ttftMs: null, outputTokensPerSec: null, totalLatencyMs: null, latencyMs: 0, answer: '' }),
+      result({ outcome: "correct" }),
+      result({ outcome: "fabricated", semanticStatus: "fabricated" }),
+      result({ outcome: "transport_failure", transportStatus: "transport_failure" }),
+      result({
+        outcome: "missing_usage",
+        usageStatus: "missing",
+        usageMissing: true,
+        inputTokens: null,
+        outputTokens: null,
+        ttftMs: null,
+        outputTokensPerSec: null,
+        totalLatencyMs: null,
+        latencyMs: 0,
+        answer: "",
+      }),
     ];
-    const score = computeModelScore('gpt-4o-mini', 'openai', mixed, DEFAULT_SPEED_THRESHOLDS);
+    const score = computeModelScore("gpt-4o-mini", "openai", mixed, DEFAULT_SPEED_THRESHOLDS);
     // composite should be within [0,1]
     assert.ok(score.composite >= 0 && score.composite <= 1);
     assert.equal(score.outcomes.correct, 1);
@@ -81,10 +108,40 @@ describe('model scoring and ranking', () => {
     assert.equal(score.outcomes.missing_usage, 1);
   });
 
-  it('ranks models by composite then power', () => {
-    const r1 = computeModelScore('modelA', 'prov', [result({ outcome: 'correct' })], DEFAULT_SPEED_THRESHOLDS);
-    const r2 = computeModelScore('modelB', 'prov', [result({ outcome: 'wrong' })], DEFAULT_SPEED_THRESHOLDS);
-    const ranked = rankModels([r2, r1]);
-    assert.equal(ranked[0].modelId, 'modelA');
+  it("ranks models by composite then power", () => {
+    // Offline fixtures: two distinct seeds for each model; never a repeated observation.
+    const observations = (modelId: string, correct: boolean) =>
+      ["seed-1", "seed-2"].map((seed) => {
+        const base = result({});
+        return result({
+          modelId,
+          providerId: "prov",
+          outcome: correct ? "correct" : "wrong",
+          semanticStatus: correct ? "correct" : "wrong",
+          transportStatus: "ok",
+          usageStatus: "reported",
+          answer: correct ? "386" : "999",
+          conditions: { ...base.conditions, seed, providerId: "prov", modelId },
+        });
+      });
+    const r1 = computeModelScore(
+      "modelA",
+      "prov",
+      observations("modelA", true),
+      DEFAULT_SPEED_THRESHOLDS
+    );
+    const r2 = computeModelScore(
+      "modelB",
+      "prov",
+      observations("modelB", false),
+      DEFAULT_SPEED_THRESHOLDS
+    );
+    assert.ok(r1.composite !== null && r2.composite !== null);
+    assert.ok(r1.composite > r2.composite);
+    assert.equal(r1.power, 1);
+    assert.equal(r2.power, 0);
+    assert.equal(rankModels([r2, r1])[0].modelId, "modelA");
+    // Unit test of the power tie-breaker, not a measured composite.
+    assert.equal(rankModels([{ ...r2, composite: r1.composite }, r1])[0].modelId, "modelA");
   });
 });

@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {hallucinationEvidence} from "../../../open-sse/services/microbench/hallucination.ts";
+import type {ExerciseResult} from "../../../open-sse/services/microbench/types.ts";
+import type {ClaimAssessment} from "../../../open-sse/services/microbench/semantic.ts";
+const row=(statuses:ClaimAssessment["status"][])=>({transportStatus:"ok",evaluation:{claims:statuses.map(status=>({status,text:"claim"}))}} as ExerciseResult);
+test("claim coverage",()=>{const x=hallucinationEvidence([row(["verified","contradicted","unverified"])]);assert.equal(x.absence,0.5);assert.equal(x.coverage,2/3);});
+test("unknown not rewarded",()=>assert.equal(hallucinationEvidence([row(["unverified"]),row([])]).absence,null));
+test("contradicted only",()=>assert.equal(hallucinationEvidence([row(["contradicted"])]).absence,0));
+test("transport excluded",()=>assert.equal(hallucinationEvidence([{...row(["verified"]),transportStatus:"transport_failure"}]).absence,null));

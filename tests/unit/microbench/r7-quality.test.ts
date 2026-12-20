@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {qualityEvidence} from "../../../open-sse/services/microbench/quality.ts";
+import {semanticEvaluation} from "../../../open-sse/services/microbench/semantic.ts";
+import type {ExerciseResult} from "../../../open-sse/services/microbench/types.ts";
+const row=(quality:Parameters<typeof semanticEvaluation>[0]["quality"],transport:"ok"|"transport_failure"="ok")=>({transportStatus:transport,evaluation:semanticEvaluation({semantic:"wrong",transport,usage:"missing",allowAbstention:false,quality}),answer:""} as ExerciseResult);
+test("weighted by observed dimensions",()=>{const r=qualityEvidence([row({format:1,constraints:0}),row({format:1})]);assert.equal(r.quality,2/3);assert.equal(r.coverage,3/8);assert.equal(r.dimensions.completeness.mean,null);});
+test("no presence proxy",()=>assert.equal(qualityEvidence([{transportStatus:"ok",answer:"text"} as ExerciseResult]).quality,null));
+test("empty answer can have zero quality",()=>assert.equal(qualityEvidence([row({format:0})]).quality,0));
+test("transport excluded",()=>assert.equal(qualityEvidence([row({format:1},"transport_failure")]).quality,null));

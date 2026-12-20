@@ -1,0 +1,8 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {schedule,startRun} from "../../../open-sse/services/microbench/session.ts";
+import {deriveParameterizedFactual} from "../../../open-sse/services/microbench/factual-parameterized.ts";
+const plan={profile:"nano" as const,seed:"r7-integration",budgetUsd:0.05,tokenBudget:200000,stream:false,adaptiveGeneration:true,targets:[{provider:"fixture",modelId:"a",connectionId:"fixture",price:{input:0,output:0,cached:0,source:"fixture"}}]};
+for(const seed of ["r7-integration","a","b","c"])test("versioned coverage "+seed,()=>{let prior:string[]=[];for(const [profile,count] of [["nano",12],["micro",42],["standard",100],["extended",300]] as const){const p=startRun({...plan,seed,profile,scheduleVersion:"r7-balanced-v2"}).plan;assert.equal(p.scheduleVersion,"r7-balanced-v2");const rows=schedule(p);const ids=rows.map(e=>e.id);assert.equal(ids.length,count);assert.equal(new Set(ids).size,count);assert.deepEqual(ids.slice(0,prior.length),prior);assert.deepEqual(rows,schedule(JSON.parse(JSON.stringify(p))));const factual=rows.filter(e=>e.parameterized?.templateId==="mb-param-factual");assert.ok(factual.length>0);for(const e of factual)assert.equal(deriveParameterizedFactual(e),e.expected);prior=ids;console.log("V2_COVERAGE",seed,profile,factual.length);}});
+test("legacy selection remains explicit and implicit",()=>assert.deepEqual(schedule(plan),schedule({...plan,scheduleVersion:"legacy-v1"})));
+test("exclusions",()=>{const p=startRun(plan).plan;const id=schedule(p)[0].id;assert.ok(!schedule({...p,excludedExerciseIds:[id]}).some(e=>e.id===id));});

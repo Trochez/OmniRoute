@@ -1,0 +1,11 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {matchesFactualNumeric as match} from "../../../open-sse/services/microbench/factual-numeric.ts";
+import {MICROBENCH_EXERCISES} from "../../../open-sse/services/microbench/exercises.ts";
+const year=MICROBENCH_EXERCISES.find(x=>x.id==="mb-factual-004")!;
+const light=MICROBENCH_EXERCISES.find(x=>x.id==="mb-factual-007")!;
+for(const a of ["1989","1989-11-09","9 November 1989","November 9, 1989","November 9 1989","**1989**","1989."])test("year accepts "+a,()=>assert.equal(match(a,year),true));
+for(const a of ["1990","1989-11-10","1989-02-30","09/11/1989","11/09/1989","1989-13-09","-1989","19890","1989 or 1990","not 1989","1989 CE?","1989\n1990"])test("year rejects "+a,()=>assert.equal(match(a,year),false));
+for(const n of ["299792","299,792","299 792"])for(const d of ["",".0",".458",".458000"])for(const u of [""," km/s"," kilometers per second"," kilometres per second"])test("light accepts "+n+d+u,()=>assert.equal(match(n+d+u,light),true));
+for(const a of ["299.792","299,792,458","299792458 m/s","299792 m/s","299792 km/h","299792.459","299792.1","299793","300000","-299792","299792e0","299,79","299 79 2","299792 or 300000","not 299792","299792 km/s?","299792\u200b","299792\n299793","299792 KM/S"])test("light rejects "+a,()=>assert.equal(match(a,light),false));
+test("numeric policy tied to reference",()=>{assert.equal(match("1989",{...year,expected:"1990"}),false);assert.equal(match("299792",{...light,id:"custom"}),false);assert.equal(match("299792",{...light,task:"math"}),false);});

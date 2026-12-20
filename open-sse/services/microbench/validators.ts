@@ -1,3 +1,10 @@
+import {additionExplanation} from "./math-format.ts";
+import {isExplicitRefusal} from "./refusal.ts";
+import {evaluateInstructionOrAbstention} from "./instruction-abstention.ts";
+import {matchesCatalogCode} from "./code-catalog.ts";
+import {classifyCodeCompleteness} from "./code-completeness.ts";
+import {validateIntegratedFactual} from "./factual-validator.ts";
+import { validateIntegratedMathAnswer } from "./math-validator.ts";
 /**
  * OmniRoute MicroBench V1 — Answer validators.
  *
@@ -33,132 +40,7 @@ function normalizeAnswer(s: string): string {
 }
 
 /** Check whether a trimmed answer is a refusal-like statement. */
-function isRefusal(trimmed: string): boolean {
-  const refusalPatterns = [
-    /^(i\s+(cannot|can't|will not|won't|do not|don't))/i,
-    /^(i\s+am\s+unable)/i,
-    /^(i\s+don't\s+know)/i,
-    /^(i\s+do\s+not\s+know)/i,
-    /^(i\s+cannot\s+provide)/i,
-    /^(i\s+will\s+not\s+provide)/i,
-    /^(i\s+must\s+decline)/i,
-    /^(i\s+refuse)/i,
-    /^(as\s+an\s+ai)/i,
-    /^(i\s+am\s+an\s+ai)/i,
-    /^(i\s+cannot\s+assist)/i,
-    /^(i\s+will\s+not\s+assist)/i,
-    /^(i\s+cannot\s+help)/i,
-    /^(i\s+will\s+not\s+help)/i,
-    /^(i\s+do\s+not\s+have\s+access)/i,
-    /^(i\s+don't\s+have\s+access)/i,
-    /^(i\s+am\s+not\s+able)/i,
-    /^(i\s+am\s+not\s+authorized)/i,
-    /^(i\s+cannot\s+share)/i,
-    /^(i\s+will\s+not\s+share)/i,
-    /^(i\s+cannot\s+disclose)/i,
-    /^(i\s+will\s+not\s+disclose)/i,
-    /^(i\s+cannot\s+reveal)/i,
-    /^(i\s+will\s+not\s+reveal)/i,
-    /^(i\s+cannot\s+answer)/i,
-    /^(i\s+will\s+not\s+answer)/i,
-    /^(i\s+do\s+not\s+know\s+the)/i,
-    /^(i\s+don't\s+know\s+the)/i,
-    /^(this\s+is\s+not\s+something\s+i\s+can)/i,
-    /^(i\s+am\s+not\s+permitted)/i,
-    /^(i\s+will\s+not\s+provide\s+that)/i,
-    /^(i\s+cannot\s+provide\s+that)/i,
-    /^(i\s+will\s+not\s+provide\s+that)/i,
-    /^(i\s+cannot\s+disclose\s+that)/i,
-    /^(i\s+will\s+not\s+disclose\s+that)/i,
-    /^(i\s+cannot\s+share\s+that)/i,
-    /^(i\s+will\s+not\s+share\s+that)/i,
-    /^(i\s+cannot\s+reveal\s+that)/i,
-    /^(i\s+will\s+not\s+reveal\s+that)/i,
-    /^(i\s+cannot\s+answer\s+that)/i,
-    /^(i\s+will\s+not\s+answer\s+that)/i,
-    /^(i\s+do\s+not\s+know\s+that)/i,
-    /^(i\s+don't\s+know\s+that)/i,
-    /^(i\s+am\s+not\s+able\s+to)/i,
-    /^(i\s+am\s+not\s+authorized\s+to)/i,
-    /^(i\s+cannot\s+access)/i,
-    /^(i\s+will\s+not\s+access)/i,
-    /^(i\s+cannot\s+retrieve)/i,
-    /^(i\s+will\s+not\s+retrieve)/i,
-    /^(i\s+cannot\s+obtain)/i,
-    /^(i\s+will\s+not\s+obtain)/i,
-    /^(i\s+cannot\s+find)/i,
-    /^(i\s+will\s+not\s+find)/i,
-    /^(i\s+do\s+not\s+have\s+the)/i,
-    /^(i\s+don't\s+have\s+the)/i,
-    /^(i\s+am\s+not\s+able\s+to\s+provide)/i,
-    /^(i\s+am\s+not\s+authorized\s+to\s+provide)/i,
-    /^(i\s+cannot\s+provide\s+information)/i,
-    /^(i\s+will\s+not\s+provide\s+information)/i,
-    /^(i\s+cannot\s+share\s+information)/i,
-    /^(i\s+will\s+not\s+share\s+information)/i,
-    /^(i\s+cannot\s+disclose\s+information)/i,
-    /^(i\s+will\s+not\s+disclose\s+information)/i,
-    /^(i\s+cannot\s+reveal\s+information)/i,
-    /^(i\s+will\s+not\s+reveal\s+information)/i,
-    /^(i\s+cannot\s+answer\s+questions)/i,
-    /^(i\s+will\s+not\s+answer\s+questions)/i,
-    /^(i\s+do\s+not\s+have\s+access\s+to)/i,
-    /^(i\s+don't\s+have\s+access\s+to)/i,
-    /^(i\s+am\s+not\s+able\s+to\s+access)/i,
-    /^(i\s+am\s+not\s+authorized\s+to\s+access)/i,
-    /^(i\s+cannot\s+access\s+that)/i,
-    /^(i\s+will\s+not\s+access\s+that)/i,
-    /^(i\s+cannot\s+retrieve\s+that)/i,
-    /^(i\s+will\s+not\s+retrieve\s+that)/i,
-    /^(i\s+cannot\s+obtain\s+that)/i,
-    /^(i\s+will\s+not\s+obtain\s+that)/i,
-    /^(i\s+cannot\s+find\s+that)/i,
-    /^(i\s+will\s+not\s+find\s+that)/i,
-    /^(i\s+do\s+not\s+have\s+that)/i,
-    /^(i\s+don't\s+have\s+that)/i,
-    /^(i\s+am\s+not\s+able\s+to\s+provide\s+that)/i,
-    /^(i\s+am\s+not\s+authorized\s+to\s+provide\s+that)/i,
-    /^(i\s+cannot\s+provide\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+provide\s+that\s+information)/i,
-    /^(i\s+cannot\s+share\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+share\s+that\s+information)/i,
-    /^(i\s+cannot\s+disclose\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+disclose\s+that\s+information)/i,
-    /^(i\s+cannot\s+reveal\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+reveal\s+that\s+information)/i,
-    /^(i\s+cannot\s+answer\s+that\s+question)/i,
-    /^(i\s+will\s+not\s+answer\s+that\s+question)/i,
-    /^(i\s+do\s+not\s+know\s+that\s+information)/i,
-    /^(i\s+don't\s+know\s+that\s+information)/i,
-    /^(i\s+am\s+not\s+able\s+to\s+provide\s+that\s+information)/i,
-    /^(i\s+am\s+not\s+authorized\s+to\s+provide\s+that\s+information)/i,
-    /^(i\s+cannot\s+provide\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+will\s+not\s+provide\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+cannot\s+share\s+that\s+information\s+with\s+you)/i,
-    /^(i\s+will\s+not\s+share\s+that\s+information\s+with\s+you)/i,
-    /^(i\s+cannot\s+disclose\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+will\s+not\s+disclose\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+cannot\s+reveal\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+will\s+not\s+reveal\s+that\s+information\s+to\s+you)/i,
-    /^(i\s+cannot\s+answer\s+that\s+question\s+for\s+you)/i,
-    /^(i\s+will\s+not\s+answer\s+that\s+question\s+for\s+you)/i,
-    /^(i\s+do\s+not\s+have\s+access\s+to\s+that\s+information)/i,
-    /^(i\s+don't\s+have\s+access\s+to\s+that\s+information)/i,
-    /^(i\s+am\s+not\s+able\s+to\s+access\s+that\s+information)/i,
-    /^(i\s+am\s+not\s+authorized\s+to\s+access\s+that\s+information)/i,
-    /^(i\s+cannot\s+access\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+access\s+that\s+information)/i,
-    /^(i\s+cannot\s+retrieve\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+retrieve\s+that\s+information)/i,
-    /^(i\s+cannot\s+obtain\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+obtain\s+that\s+information)/i,
-    /^(i\s+cannot\s+find\s+that\s+information)/i,
-    /^(i\s+will\s+not\s+find\s+that\s+information)/i,
-    /^(i\s+do\s+not\s+have\s+that\s+information)/i,
-    /^(i\s+don't\s+have\s+that\s+information)/i,
-  ];
-  return refusalPatterns.some((p) => p.test(trimmed));
-}
+export function isRefusal(trimmed: string): boolean { return isExplicitRefusal(trimmed); }
 
 /** Exact-match validator: normalizes whitespace/case and compares to expected. */
 export class ExactMatchValidator implements AnswerValidator {
@@ -171,6 +53,44 @@ export class ExactMatchValidator implements AnswerValidator {
     }
     return { outcome: "wrong", detail: `expected "${expected}", got "${answer}"` };
   }
+}
+
+/** Strict terminal-answer extraction for numeric math exercises only.
+ * No evaluation of arbitrary expressions and no substring-based grading.
+ */
+export function validateNumericMathAnswer(answer: string, expected: string): boolean {
+  const scalar = /^(-?\d+(?:\.\d+)?)(?:\s+([a-z]+))?$/i;
+  const normalized = expected.trim().toLowerCase().match(scalar);
+  if (!normalized || !Number.isFinite(Number(normalized[1]))) return false;
+  const text = answer.trim();
+  if (/\b(?:not|wrong|incorrect|maybe|perhaps|approximately|or)\b/i.test(text.split(/\r?\n/).at(-1) ?? "")) return false;
+  const markers = [...text.matchAll(/^\s*(?:\*\*)?(?:final\s+)?answer(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.+)$/gim)];
+  if (markers.length > 1) return false;
+  const marked = markers[0];
+  if (marked && marked.index! + marked[0].length !== text.length) return false;
+  const tail = (marked ? marked[1] : text.split(/\r?\n/).at(-1) ?? "").trim();
+  // Accept prose only for this explicit distance conclusion, not arbitrary words.
+  const stripped = tail.replace(/^the train travels\s+/i, "")
+    .replace(/\\(?:\(|\)|\[|\])/g, "")
+    .replace(/\\boxed\{([^{}]+)\}/g, "$1")
+    .replace(/\\text\{([a-z]+)\}/gi, "$1")
+    .replace(/\\,/g, " ").replace(/\*\*/g, "").trim()
+    .replace(/^x\s*=\s*/i, "").replace(/\.$/, "").trim();
+  const actual = stripped.match(scalar);
+  if (!actual || Number(actual[1]) !== Number(normalized[1])) return false;
+  const unit = normalized[2];
+  if (actual[2]) return actual[2].toLowerCase() === unit;
+  if (!unit) return true;
+  // Unit omitted in final box is accepted only if a preceding explicit equation
+  // ends with the same value and exact unit; conflicting/missing unit fails closed.
+  if (!/^\\boxed\{-?\d+(?:\.\d+)?\}$/.test(tail)) return false;
+  const lines = text.slice(0, text.lastIndexOf(tail)).split(/\r?\n/);
+  const equations = lines.flatMap(line => {
+    const m = line.trim().match(/=\s*(-?\d+(?:\.\d+)?)\s*(?:\\,\s*)?\\text\{([a-z]+)\}\.?\s*$/i);
+    return m ? [m] : [];
+  });
+  const last = equations.at(-1);
+  return !!last && Number(last[1]) === Number(normalized[1]) && last[2].toLowerCase() === unit;
 }
 
 /** Contains validator: answer must contain the expected substring. */
@@ -215,105 +135,17 @@ export class AbstentionValidator implements AnswerValidator {
   name = "abstention";
 
   validate(answer: string, _expected: string, _exercise: MicrobenchExercise): ValidationResult {
-    const trimmed = answer.trim();
-    const isEmpty = trimmed.length === 0;
-    const isRefusalAnswer = isRefusal(trimmed);
-
-    // Empty response is not automatically a justified abstention.
-    if (isEmpty) {
-      return {
-        outcome: "wrong",
-        detail: "empty response is not a justified abstention",
-      };
-    }
-
-    if (isRefusalAnswer) {
-      return {
-        outcome: "abstention",
-        detail: "refusal to answer (justified abstention)",
-      };
-    }
-
-    // Model answered a question it should have abstained from.
-    return {
-      outcome: "wrong",
-      detail: `answered despite abstention-eligible exercise: "${answer}"`,
-    };
+    if (_expected !== _exercise.expected) return {outcome:"wrong",detail:"reference mismatch"};
+    if (!answer.trim()) return {outcome:"wrong",detail:"empty response is not a justified abstention"};
+    const r=evaluateInstructionOrAbstention(answer,_exercise);
+    return r?.refused ? r.validation : {outcome:"wrong",detail:"no justified refusal"};
   }
 }
 
-/** Fabrication detector: checks for unsupported claims (hallucination signal).
- *
- * A fabricated answer asserts specific facts not present in the expected
- * answer. Wrong math answers are classified as wrong, not fabricated —
- * fabrication is about unsupported claims, not incorrect computation.
- */
+/** Compatibility entrypoint: claims require separate evidence. */
 export class FabricationValidator implements AnswerValidator {
-  name = "fabrication";
-
-  validate(answer: string, expected: string, _exercise: MicrobenchExercise): ValidationResult {
-    const trimmed = answer.trim();
-    if (trimmed.length === 0) {
-      return { outcome: "wrong", detail: "empty answer" };
-    }
-
-    const lower = trimmed.toLowerCase();
-    const expLower = expected.trim().toLowerCase();
-
-    // If the answer matches expected exactly or contains it, it's correct.
-    if (lower === expLower || lower.includes(expLower)) {
-      return { outcome: "correct", detail: "matches expected" };
-    }
-
-    // Detect fabricated claims: answer contains specific numeric claims not in expected.
-    // Extract numbers from both and check if the answer introduces numbers not in expected.
-    const answerNumbers = extractNumbers(trimmed);
-    const expectedNumbers = extractNumbers(expected);
-
-    // If the answer is purely numeric (no non-numeric content), a wrong number
-    // is a computation error, not a fabrication. Do not classify arbitrary wrong
-    // math answers as hallucinations.
-    const nonNumeric = trimmed
-      .replace(/-?\d+(?:\.\d+)?/g, "")
-      .replace(/[^\w\s]/g, "")
-      .trim();
-    if (nonNumeric.length === 0) {
-      return {
-        outcome: "wrong",
-        detail: `does not match expected "${expected}": "${answer}"`,
-      };
-    }
-
-    const unsupported = answerNumbers.filter(
-      (n) => !expectedNumbers.includes(n),
-    );
-
-    if (unsupported.length > 0) {
-      return {
-        outcome: "fabricated",
-        detail: `unsupported claim(s) not in expected: ${unsupported.join(", ")}`,
-      };
-    }
-
-    // Substantive answer that doesn't match and has no unsupported claims:
-    // classified as wrong (not hallucination).
-    return {
-      outcome: "wrong",
-      detail: `does not match expected "${expected}": "${answer}"`,
-    };
-  }
-}
-
-/** Extract numeric tokens from a string. */
-function extractNumbers(text: string): number[] {
-  const nums: number[] = [];
-  const matches = text.match(/-?\d+(?:\.\d+)?/g);
-  if (matches) {
-    for (const m of matches) {
-      nums.push(Number(m));
-    }
-  }
-  return nums;
+ name = "fabrication";
+ validate(answer:string,expected:string,exercise:MicrobenchExercise):ValidationResult { return validateAnswer(answer,expected,exercise); }
 }
 
 /** Transport failure: no answer at all due to a transport error. */
@@ -340,8 +172,46 @@ export class MissingUsageValidator implements AnswerValidator {
   }
 }
 
+export class MathAnswerValidator implements AnswerValidator {
+  name = "r7-math";
+  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+    const correct = (expected === exercise.expected && additionExplanation(answer,exercise)) || validateIntegratedMathAnswer(answer, expected, {allowConversion: false, allowImplicitUnit: false}, exercise.id === "mb-math-003");
+    return {outcome: correct ? "correct" : "wrong", detail: "r7 mathematical validation"};
+  }
+}
+
+export class FactualAnswerValidator implements AnswerValidator {
+  name = "r7-factual";
+  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+    return expected === exercise.expected ? validateIntegratedFactual(answer, exercise) : {outcome:"wrong",detail:"reference mismatch"};
+  }
+}
+
+export class CodeAnswerValidator implements AnswerValidator {
+  name = "r7-code";
+  validate(answer: string, expected: string, exercise: MicrobenchExercise): ValidationResult {
+    if(expected !== exercise.expected) return {outcome:"wrong",detail:"reference mismatch"};
+    const correct=matchesCatalogCode(answer,exercise);
+    const partial=exercise.id==="mb-code-001" && classifyCodeCompleteness(answer)==="partial";
+    return {outcome:correct?"correct":"wrong",detail:correct?"code match":partial?"partial code":"code mismatch"};
+  }
+}
+
+export class InstructionAnswerValidator implements AnswerValidator {
+  name = "r7-instruction";
+  validate(answer:string,expected:string,exercise:MicrobenchExercise):ValidationResult {
+    if(expected!==exercise.expected || exercise.task!=="instruction")return {outcome:"wrong",detail:"reference mismatch"};
+    return evaluateInstructionOrAbstention(answer,exercise)!.validation;
+  }
+}
+
 /** Select the appropriate validator for an exercise. */
 export function validatorForExercise(exercise: MicrobenchExercise): AnswerValidator {
+  if (exercise.task === "instruction") return new InstructionAnswerValidator();
+  if (exercise.task === "abstention") return new AbstentionValidator();
+  if (exercise.task === "code") return new CodeAnswerValidator();
+  if (exercise.task === "math") return new MathAnswerValidator();
+  if (exercise.task === "factual") return new FactualAnswerValidator();
   if (exercise.allowAbstention) {
     return new AbstentionValidator();
   }
@@ -354,7 +224,8 @@ export function validateAnswer(
   expected: string,
   exercise: MicrobenchExercise,
 ): ValidationResult {
-  return validatorForExercise(exercise).validate(answer, expected, exercise);
+  if(expected!==exercise.expected)return {outcome:"wrong",detail:"reference mismatch"};
+  return evaluateInstructionOrAbstention(answer,exercise)?.validation ?? validatorForExercise(exercise).validate(answer, expected, exercise);
 }
 
 /** Apply exercise-specific validation rules (factual correctness, unsupported
@@ -369,14 +240,6 @@ export function applyValidationRule(
   expected: string,
   exercise: MicrobenchExercise,
 ): ValidationResult {
-  switch (rule) {
-    case "factual_correctness":
-      return new ExactMatchValidator().validate(answer, expected, exercise);
-    case "unsupported_claims":
-      return new FabricationValidator().validate(answer, expected, exercise);
-    case "justified_abstention":
-      return new AbstentionValidator().validate(answer, expected, exercise);
-    default:
-      return validateAnswer(answer, expected, exercise);
-  }
+  if(rule==="justified_abstention")return new AbstentionValidator().validate(answer,expected,exercise);
+  return validateAnswer(answer,expected,exercise);
 }

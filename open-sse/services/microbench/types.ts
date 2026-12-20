@@ -40,12 +40,7 @@ export interface MeasurementConditions {
 
 /** Outcome classification for a single exercise run. */
 export type ExerciseOutcome =
-  | "correct"
-  | "wrong"
-  | "abstention"
-  | "fabricated"
-  | "transport_failure"
-  | "missing_usage";
+  "correct" | "wrong" | "abstention" | "fabricated" | "transport_failure" | "missing_usage";
 
 /** Semantic correctness of the answer, independent of transport and usage. */
 export type SemanticStatus = "correct" | "wrong" | "abstention" | "fabricated";
@@ -63,6 +58,9 @@ export type UsageStatus = "reported" | "missing";
  * semantic outcomes. The `outcome` field is the derived composite classification.
  */
 export interface ExerciseResult {
+  comparisonKey?: string;
+  requestIdentity?: { version: "r7-request-v1"; runId: string; ledgerKey: string };
+  evaluation?: import("./semantic.ts").SemanticEvaluation;
   exerciseId: string;
   modelId: string;
   providerId: string;
@@ -228,9 +226,9 @@ export interface ModelScore {
 
 /** Fixed weights for the V1 composite score. Sums to 1.0. */
 export const MICROBENCH_V1_WEIGHTS = {
-  power: 0.30,
-  consistency: 0.20,
-  responseQuality: 0.20,
+  power: 0.3,
+  consistency: 0.2,
+  responseQuality: 0.2,
   hallucinationAbsence: 0.15,
   responseSpeed: 0.15,
 } as const;
@@ -342,7 +340,7 @@ export interface ModelSelectionInput {
   providers: string[];
   /** Required task type. */
   task: string;
-  /** Budget in USD (0 = unbounded but still reserved). */
+  /** Budget in USD (0 = no authorized expenditure). */
   budgetUsd: number;
   /** Profile to run. */
   profile: MicrobenchProfile;

@@ -12,6 +12,7 @@
  * preserved: selection stops when the profile's token target is reached.
  */
 
+import { MICROBENCH_PROFILES } from "./types.ts";
 import type {
   ExerciseParameterized,
   MicrobenchExercise,
@@ -286,7 +287,8 @@ export const MICROBENCH_EXERCISES: MicrobenchExercise[] = [
     id: "mb-code-008",
     task: "code",
     prompt: "Write a SQL query to find the second-highest salary from employees.",
-    expected: "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+    expected:
+      "SELECT MAX(salary) FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
     allowAbstention: false,
     seedVariant: "code-second-highest",
     approxTokens: 22,
@@ -496,7 +498,7 @@ export const PARAMETERIZED_EXERCISE_TEMPLATES: ExerciseParameterized[] = [
  */
 export function selectExercisesForProfile(
   profile: MicrobenchProfile,
-  seed: string,
+  seed: string
 ): MicrobenchExercise[] {
   const all = MICROBENCH_EXERCISES;
   // Deterministic shuffle seeded by seed + profile id.
@@ -535,11 +537,38 @@ export function selectExercisesForProfile(
  * are a subset of extended. Token-budget constraints are preserved: if the
  * token target is reached before the exercise count target, selection stops.
  */
-export function buildSamplePlan(
-  profile: MicrobenchProfile,
-  seed: string,
-): SamplePlan {
-  const exercises = selectExercisesForProfile(profile, seed);
+export function balancedSchedule(profile: MicrobenchProfile, seed: string, excludedIds: readonly string[] = [], version: "r7-balanced-v2" | "r7-balanced-v3" = "r7-balanced-v3"): MicrobenchExercise[] {
+  const list = selectExercisesForProfile(MICROBENCH_PROFILES.nano, seed);
+  const base = [...list, ...MICROBENCH_EXERCISES.filter(e => !list.includes(e))];
+  const variants = generateParameterizedExercises(PARAMETERIZED_EXERCISE_TEMPLATES.map(t => ({...t, variantCount:50})), seed);
+  const excluded = new Set(excludedIds);
+    const eligible = [...base, ...variants].filter(e => !excluded.has(e.id));
+    const buckets = ["math","factual","instruction","code","abstention","mb-param-math","mb-param-factual"].map(category => eligible.filter(e => category.startsWith("mb-param-") ? e.parameterized?.templateId === category : !e.parameterized && e.task === category));
+    if (version === "r7-balanced-v3") {
+      for (const bucket of buckets) {
+        const levels = ["easy", "medium", "hard"].map(d => bucket.filter(e => e.difficulty === d));
+        const ordered: MicrobenchExercise[] = [];
+        for (let i = 0; i < Math.max(...levels.map(l => l.length)); i++) {
+          for (const level of levels) if (level[i]) ordered.push(level[i]);
+        }
+        bucket.splice(0, bucket.length, ...ordered);
+      }
+    }
+    const result: MicrobenchExercise[] = [];
+    for (let round = 0; result.length < profile.targetExerciseCount; round++) {
+      const before = result.length;
+      for (const bucket of buckets) {
+        const e = bucket[round];
+        if (e && !result.some(x => x.id === e.id)) result.push(e);
+        if (result.length === profile.targetExerciseCount) break;
+      }
+      if (result.length === before) break;
+    }
+    return result;
+}
+
+export function buildSamplePlan(profile: MicrobenchProfile, seed: string): SamplePlan {
+  const exercises = balancedSchedule(profile, seed);
   const exerciseIds = exercises.map((e) => e.id);
 
   // Determine nesting: this profile's plan is nested in the next larger profile.
@@ -562,18 +591,43 @@ export function buildSamplePlan(
  */
 export function generateParameterizedExercises(
   templates: ExerciseParameterized[],
-  seed: string,
+  seed: string
 ): MicrobenchExercise[] {
   const generated: MicrobenchExercise[] = [];
   for (const template of templates) {
     for (let i = 0; i < template.variantCount; i++) {
       const instanceSeed = `${template.variantSeed}:${seed}:${i}`;
       const instanceId = `${template.templateId}-${template.difficulty}-${i}`;
+      const n = hashString(instanceSeed);
+      const a = 10 + (n % 87);
+      const b = 2 + (Math.floor(n / 97) % 17);
+      const hard = template.difficulty === "hard";
+      const medium = template.difficulty === "medium";
+      const math = template.templateId === "mb-param-math";
+      const offset = hard ? 11 : medium ? 5 : 0;
+      const value = hard ? a * b - offset : medium ? a + b - offset : a + b;
+      const expression = hard
+        ? a + " * " + b + " - 11"
+        : medium
+          ? a + " + " + b + " - 5"
+          : a + " + " + b;
+      const prompt = math
+        ? "Only the number: " + expression + " = ?"
+        : "Record A=" +
+          a +
+          ", B=" +
+          b +
+          ", C=" +
+          (a + b) +
+          ". Return only " +
+          (hard ? "the sum of A and C" : medium ? "the value of C" : "the value of B") +
+          ".";
+      const expected = String(math ? value : hard ? 2 * a + b : medium ? a + b : b);
       generated.push({
         id: instanceId,
         task: template.templateId.replace("mb-param-", ""),
-        prompt: `Parameterized ${template.difficulty} exercise ${i} for ${template.templateId}`,
-        expected: `answer-${instanceSeed}`,
+        prompt,
+        expected,
         allowAbstention: false,
         seedVariant: template.variantSeed,
         approxTokens: 10,

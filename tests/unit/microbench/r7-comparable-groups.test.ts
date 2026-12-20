@@ -1,0 +1,11 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {comparableGroups} from "../../../open-sse/services/microbench/comparable-groups.ts";
+import type {ExerciseResult} from "../../../open-sse/services/microbench/types.ts";
+const row=(key:string,extra:Partial<ExerciseResult>={})=>({requestIdentity:{version:"r7-request-v1",runId:"run",ledgerKey:key},comparisonKey:"config",providerId:"p",modelId:"m",exerciseId:"e",transportStatus:"ok",semanticStatus:"correct",answer:"42",...extra} as ExerciseResult);
+test("distinct requests group together",()=>assert.equal([...comparableGroups([row("1"),row("2")]).groups.values()][0].length,2));
+for(const extra of [{providerId:"p2"},{modelId:"m2"},{exerciseId:"e2"},{comparisonKey:"c2"}])test("separate "+JSON.stringify(extra),()=>assert.equal(comparableGroups([row("1"),row("2",extra)]).groups.size,2));
+test("duplicates collapse",()=>{const r=row("1"),g=comparableGroups([r,{...r}]);assert.equal(g.duplicates,1);assert.equal([...g.groups.values()][0].length,1);});
+test("conflicts excluded",()=>{const g=comparableGroups([row("1"),row("1",{answer:"43"}),row("2")]);assert.equal(g.conflicts,1);assert.equal([...g.groups.values()][0].length,1);});
+test("missing identity and configuration",()=>{const g=comparableGroups([row("1",{requestIdentity:undefined}),row("2",{comparisonKey:undefined}),row("3",{transportStatus:"transport_failure"})]);assert.equal(g.unidentified,1);assert.equal(g.ineligible,2);assert.equal(g.groups.size,0);});
+test("different runs",()=>assert.equal([...comparableGroups([row("1"),row("1",{requestIdentity:{version:"r7-request-v1",runId:"other",ledgerKey:"1"}})]).groups.values()][0].length,2));

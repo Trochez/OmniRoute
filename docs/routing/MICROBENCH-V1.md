@@ -1,154 +1,96 @@
-# OmniRoute MicroBench V1 — Phase 1 Design
+---
+title: "OmniRoute MicroBench V1"
+---
 
-**Scope:** deterministic, offline benchmark core. No real paid inference, no cloud calls, no silent fallback, no cached-response reuse, no automatic retries.
+# OmniRoute MicroBench V1
 
-## 1. Overview
+## Scope
 
-MicroBench V1 Phase 1 ships the deterministic TypeScript benchmark core under `open-sse/services/microbench/`:
+The offline fixture CLI is deterministic. Managed runs use an authenticated API and explicit inference consent.
 
-- `types.ts` — outcome classes, profiles, weights, thresholds, contracts.
-- `exercises.ts` — seeded compact exercise catalog (versioned `v1-2026-12`).
-- `validators.ts` — answer validators (exact, contains, regex, abstention, fabrication, transport failure, missing usage).
-- `scoring.ts` — weighted composite score and ranking.
-- `selection.ts` — model/provider selection contracts, fail-closed on unestablished identity.
-- `budget.ts` — strict pre-request budget reservation, fail-closed guard.
-- `adaptive.ts` — comparable adaptive sampling with uncertainty reporting.
-- `index.ts` — barrel export.
+## Profiles
 
-## 2. Outcome Classification
+| Profile | Target tokens/model | Target exercises | Nested in |
+|---|---:|---:|---|
+| nano | 1000 | 12 | micro |
+| micro | 3500 | 42 | standard |
+| standard | 10000 | 100 | extended |
+| extended | 30000 | 300 | - |
 
-EXACTLY one of these six outcomes (no mixing, no guessing):
+Targets do not authorize spending or guarantee execution of every exercise.
 
-| Outcome | Meaning |
-| --- | --- |
-| `correct` | answer matches the expected gold answer |
-| `wrong` | substantive answer that does not match |
-| `abstention` | empty or refusal answer on an abstention-eligible exercise (acceptable) |
-| `fabricated` | claim not supported by the expected answer (hallucination signal) |
-| `transport_failure` | no answer usable at all (network/transport error) |
-| `missing_usage` | answer arrived but no usable token usage was reported |
+## Weights, thresholds and sampling
 
-## 3. Scoring
-
-Composite score = weighted sum of five factors, each in `[0, 1]`:
-
-| Factor | Weight | Source |
-| --- | --- | --- |
-| Power | 0.30 | share of `correct` outcomes among scorable exercises |
-| Consistency | 0.20 | agreement across repeated seeds (modal outcome share per exercise) |
-| Response quality | 0.20 | share of `correct` + `abstention` outcomes |
-| Hallucination absence | 0.15 | `1 −` fabricated rate among substantive answers |
-| Response speed | 0.15 | against fixed reference thresholds |
-
-Weights are frozen in `MICROBENCH_V1_WEIGHTS` and sum to exactly `1.0`.
-Transport-failure results are excluded from the power and speed denominators
-but still counted in `exercisesRun`.
-## 4. Profiles
-
-Cumulative token target per model (target, not hard cap):
-
-| Profile | Target cumulative tokens/model |
-| --- | --- |
-| `nano` | 1000 |
-| `micro` | 3500 |
-| `standard` | 10000 |
-| `extended` | 30000 |
-
-`selectExercisesForProfile(profile, seed)` fills exercises in seed-deterministic
-order until the target is reached, always keeping at least one exercise per
-task category.
-
-## 5. Speed reference thresholds
-
-Fixed and versioned (`DEFAULT_SPEED_THRESHOLD_VERSION = "v1-2026-12"`), never
-derived from live runs:
-
-| Metric | Threshold |
-| --- | --- |
-| TTFT (`ttftMs`) | 500 ms |
-| Output throughput (`outputTokensPerSec`) | 20 tokens/s |
-| Total latency (`totalLatencyMs`) | 10000 ms |
-
-Each speed component scores 1.0 at-or-below threshold and decays linearly to 0
-at twice the threshold; missing measurements score neutral-1 (they cannot be
-penalized below the floor) — see `computeResponseSpeed` in `scoring.ts`.
-
-## 6. Fail-closed budget reservation
-
-`reserveBudget()` runs BEFORE any request and can return exactly one of:
-
-- `unknown_identity` — provider or model identity is not in the allowlist sets.
-- `exhausted` — reserved USD exceeds the declared `budgetUsd`.
-- `reserved` — identities established and budget covered.
-
-`buildFailClosedGuard()` maps a reservation to a guard: `mayProceed` is true
-only when the decision is `reserved`. `enforceFailClosed()` throws for any
-non-reserved guard. No silent fallback, no cached-response reuse, no
-automatic retries, and no real paid inference in development or CI.
-
-## 7. Adaptive sampling with uncertainty
-
-`runAdaptiveSampling()` starts from the provided per-exercise scores and adds
-deterministic repeat samples until the confidence-interval half-width falls
-below `stopWidth` or `maxAdditionalSamples` is reached. Every model uses the
-SAME config (`DEFAULT_ADAPTIVE_CONFIG`: 3 initial, +7 max, 0.95 confidence,
-stop width 0.05) so results are comparable. `runAdaptiveSamplingAll()` ranks
-by mean score and `adaptiveSummary()` reports mean score, mean uncertainty,
-total samples, and whether every model stopped early.
-
-## 8. Exposed metrics
-
-Every `ModelScore` exposes, beyond the five-factor composite: power,
-consistency, response quality, hallucination absence, response speed,
-per-outcome counts (`outcomes`), `exercisesRun`, `exercisesMissingUsage`,
-`avgLatencyMs`, `avgTtftMs`, `avgOutputTokensPerSec`, and actual token usage
-totals (`totalInputTokens`, `totalOutputTokens`). Correct-consistency and
-availability (transport-failure-free share) are read from the outcome counts.## 9. Model/provider selection contracts
-
-`selectModelProvider(input, knownModels, knownProviders)` is
-deterministic and fail-closed:
-
-- candidates are every model x provider pair whose both identities are
-  established (`establishCandidate`);
-- candidates are sorted lexicographically by `providerId::modelId`;
-- the first usage-bounded candidate is selected;
-- if none is, the result is `failClosed: true` with empty ids and
-  `budgetReserved: false` — the run stops.
-
-`validateSelectionInput()` rejects empty model/provider lists, missing
-task/seed/profile, and negative budgets. `MicrobenchCheckpoint` and
-`MicrobenchExport` are the persistence contracts: checkpoints store completed
-`exerciseId::modelId` pairs + partial scores; exports freeze version, seed,
-thresholds, weights, results, and per-run `MeasurementConditions` so any two
-runs are comparable.## 10. Acceptance checklist
-
-- [ ] Documentation matches implementation (sections, weights, thresholds, contracts).
-- [ ] All unit tests in `tests/unit/microbench` pass (`npm run test:unit`).
-- [ ] Lint passes with `npm run lint` (no new suppressions).
-- [ ] Coverage remains ≥ 60% for statements/lines/functions/branches.
-- [ ] No hard‑coded secrets or eval usage introduced.
-- [ ] Fail‑closed budget reservation is exercised in tests.
-- [ ] Adaptive sampling config matches `DEFAULT_ADAPTIVE_CONFIG`.
-- [ ] Model/provider selection respects deterministic ordering.
-
-## 11. Quick‑start usage guide
-
-```bash
-# Install dependencies (already done in CI)
-npm ci
-
-# Run a single benchmark run (example)
-node --import tsx/esm scripts/benchmarks/run-microbench.mjs \
-  --profile standard \
-  --seed "example-seed" \
-  --budgetUsd 10
+```json
+{
+  "weights": {
+    "power": 0.3,
+    "consistency": 0.2,
+    "responseQuality": 0.2,
+    "hallucinationAbsence": 0.15,
+    "responseSpeed": 0.15
+  },
+  "thresholdVersion": "v1-2026-12",
+  "thresholds": {
+    "ttftMs": 500,
+    "outputTokensPerSec": 20,
+    "totalLatencyMs": 10000
+  },
+  "adaptive": {
+    "initialSamples": 3,
+    "maxAdditionalSamples": 7,
+    "confidence": 0.95,
+    "stopWidth": 0.29
+  }
+}
 ```
 
-The CLI accepts:
-- `--profile` (`nano|micro|standard|extended`)
-- `--seed` deterministic seed string
-- `--budgetUsd` optional budget in USD (fail‑closed if exceeded)
-- `--model` optional model filter (comma‑separated)
-- `--provider` optional provider filter
+## Contracts
 
-The command prints a JSON `MicrobenchExport` containing the full results, which can be fed to the dashboard or stored for later comparison.
+Semantic outcomes, transport and usage reporting are separate. Insufficient evidence may yield a null composite. Sampling uses supplied observations without duplicating them to manufacture evidence.
+
+Budget must be finite and nonnegative; zero blocks reservations. Unknown identity and missing or invalid prices are rejected. Test prices are fixtures, not market prices. Reservation must match the selected provider/model. authorizeAndRecordReservation checks cumulative limits before recording; a settled overrun blocks future authorizations.
+
+## Offline execution
+
+```sh
+node --import tsx scripts/benchmarks/run-microbench.mjs --offline-fixture --out-dir NEW_DIRECTORY
+```
+
+NEW_DIRECTORY must not exist and its parent must exist. The CLI rejects missing arguments, unsupported modes and overwrites. It writes fixture-export.json, fixture-checkpoint.json and runtime-contract.json. Answers, usage and timing are simulated. JSON files do not demonstrate operational resume.
+
+## Validation
+
+```sh
+node --import tsx --test tests/unit/microbench/*.test.ts
+```
+
+Local acceptance requires all tests, at least 60% in statements, lines, functions and branches, and scoped lint, TypeScript and Git integrity. Global build, global lint, live providers and router integration require separate evidence.
+
+## Managed runs
+
+Open Models → MicroBench. Select one to twenty distinct provider/model pairs, a profile, seed, aggregate USD and token limits, and optionally SSE. Preparing the plan spends nothing. Check the saved plan before authorizing inference. Stop takes effect after the active request. Select a previous run to resume, compare, sort columns or export JSON. Prices in the catalog are USD per million tokens. A price entry does not prove model availability.
+
+The CLI uses the same management API on loopback. Set OMNIROUTE_API_KEY privately with management permissions and API_PORT if the server uses a port other than 20128. Copy exact target objects from the catalog into a plan with fields `targets`, `seed`, `profile`, `tokenBudget`, `budgetUsd` and `stream`. Both limits must be positive.
+
+```sh
+node scripts/benchmarks/microbench.mjs list
+node scripts/benchmarks/microbench.mjs create PLAN.json
+node scripts/benchmarks/microbench.mjs show ID
+node scripts/benchmarks/microbench.mjs resume ID --allow-inference
+node scripts/benchmarks/microbench.mjs pause ID
+```
+
+Only resume dispatches paid requests. Ctrl+C stops the loop after the current step. Pause applies to a ready run. Protect exported files and the data directory, which stores answers and connection identifiers. Each authorized step reserves 256 tokens with an output cap of 64. The estimate excludes provider-specific fees. Actual usage can exceed a reservation. Unknown usage or cost, changed pricing, failed identity checks and overruns stop further dispatch. Reconcile pending or blocked runs manually before considering another run. Never replay uncertain requests.
+
+The adapter targets API-key OpenAI chat completions, compatible connections, and NVIDIA chat completions subject to native executor checks. NVIDIA benchmarks require the exact official chat completions endpoint. Custom JSON transports are excluded from strict dispatch. It pins the connection and exact model and rejects mismatched responses. A single-host filesystem with hard links is required under DATA_DIR/microbench-v1. Checkpoints retain the latest two snapshots and empty older version markers to prevent duplicate steps. Back up this directory before maintenance.
+
+Three unanimous binary results stop sampling early. Mixed results allow up to ten observations per exercise within budget. The Wilson bounds describe observed accuracy. Adaptive stopping and repeated tasks preclude interpreting these as guaranteed sequential coverage. Compare runs with the same profile, seed, streaming mode and sample mix. The global score uses available evidence under the core scoring rules. Points/USD divides global points by total measured cost, so compare similar sample sizes. Missing values remain unavailable. Streaming rate approximates generation from the first to last content chunks. Latency starts at the dispatch fence and includes response consumption.
+
+## Integration checks
+
+```sh
+node --import tsx --test tests/integration/microbench-router.test.ts tests/integration/microbench-interfaces.test.mjs
+```
+
+These checks use simulated transport and DOM. A live pilot requires a separate spending decision.

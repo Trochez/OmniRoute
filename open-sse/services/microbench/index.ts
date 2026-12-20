@@ -52,6 +52,7 @@ export {
 } from "./exercises.ts";
 
 export {
+  CodeAnswerValidator,
   ExactMatchValidator,
   ContainsValidator,
   RegexValidator,
@@ -95,4 +96,8 @@ export {
   settleEntry,
   checkCumulativeBudget,
   DEFAULT_BUDGET_USD,
+  checkCumulativeTokens,
+  authorizeAndRecordReservation,
 } from "./budget.ts";
+
+export { semanticEvaluation, SEMANTIC_CONTRACT_VERSION, type SemanticEvaluation, type ClaimAssessment } from "./semantic.ts";

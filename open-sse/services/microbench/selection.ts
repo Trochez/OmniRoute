@@ -135,7 +135,10 @@ export function selectModelProvider(
   // Budget reservation is claimed only when reserveBudget() actually returned
   // "reserved" for this candidate.
   const budgetReserved =
-    reservation !== undefined && reservation.decision === "reserved";
+    reservation !== undefined &&
+    reservation.decision === "reserved" &&
+    reservation.providerId === chosen.providerId &&
+    reservation.modelId === chosen.modelId;
 
   return {
     modelId: chosen.modelId,

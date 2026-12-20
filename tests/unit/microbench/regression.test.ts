@@ -257,6 +257,7 @@ describe("defect 2: budget — strict finite budgets, cumulative ledger, fail-cl
       DEFAULT_KNOWN_PROVIDERS,
       DEFAULT_KNOWN_MODELS,
       100,
+      { inputUsdPer1M: 0.15, outputUsdPer1M: 0.6 },
     );
     assert.equal(reservation.decision, "reserved");
     assert.equal(
@@ -481,11 +482,12 @@ describe("defect 3: selection — allowlisted candidates, verified capabilities,
     };
     const reservation = reserveBudget(
       "openai",
-      "gpt-4o-mini",
+      "gpt-4o",
       MICROBENCH_PROFILES.nano,
       DEFAULT_KNOWN_PROVIDERS,
       DEFAULT_KNOWN_MODELS,
       100,
+      { inputUsdPer1M: 5, outputUsdPer1M: 15 },
     );
     const result = selectModelProvider(
       input,
@@ -758,10 +760,10 @@ describe("defect 5: validators — hallucination detection, exercise-specific ru
     assert.equal(res.detail.includes("fabricated"), false);
   });
 
-  it("answer with unsupported numeric claim is fabricated", () => {
+  it("unsupported numeric claim alone does not establish fabrication", () => {
     const v = new FabricationValidator();
     const res = v.validate("The answer is 999 because I say so", "386", mathExercise);
-    assert.equal(res.outcome, "fabricated");
+    assert.equal(res.outcome, "wrong");
   });
 
   it("exact match validator: correct answer", () => {
@@ -805,9 +807,9 @@ describe("defect 5: validators — hallucination detection, exercise-specific ru
     assert.equal(v.name, "abstention");
   });
 
-  it("validatorForExercise returns ExactMatchValidator for non-abstention exercises", () => {
+  it("validatorForExercise returns R7 math validator for math exercises", () => {
     const v = validatorForExercise(mathExercise);
-    assert.equal(v.name, "exact-match");
+    assert.equal(v.name, "r7-math");
   });
 
   it("applyValidationRule factual_correctness uses exact match semantics", () => {
@@ -815,14 +817,14 @@ describe("defect 5: validators — hallucination detection, exercise-specific ru
     assert.equal(res.outcome, "correct");
   });
 
-  it("applyValidationRule unsupported_claims uses fabrication semantics", () => {
+  it("applyValidationRule unsupported_claims does not classify wrong math as fabrication", () => {
     const res = applyValidationRule(
       "unsupported_claims",
       "The answer is 999 because I say so",
       "386",
       mathExercise,
     );
-    assert.equal(res.outcome, "fabricated");
+    assert.equal(res.outcome, "wrong");
   });
 
   it("applyValidationRule justified_abstention: empty is not justified", () => {

@@ -181,9 +181,8 @@ function computeResponseSpeed(
   );
   if (scorable.length === 0) return null;
 
-  // Validate timing data: non-finite, negative, or zero values are treated as missing.
-  // Zero latency/TTFT/throughput means no measurement was taken.
-  const isValidTiming = (v: number | null): boolean =>
+  // Helper type guard to narrow nullable numbers to definite numbers.
+  const isValidNumber = (v: number | null): v is number =>
     v !== null && Number.isFinite(v) && v > 0;
 
   let ttftSum = 0;
@@ -195,13 +194,13 @@ function computeResponseSpeed(
 
   for (const r of scorable) {
     // TTFT component: continuous normalization around reference.
-    if (isValidTiming(r.ttftMs)) {
+    if (isValidNumber(r.ttftMs)) {
       const ttftScore = speedComponent(r.ttftMs, thresholds.ttftMs, true);
       ttftSum += ttftScore;
       ttftCount++;
     }
     // Output tokens/sec component: continuous, distinguishes 20 from 300.
-    if (isValidTiming(r.outputTokensPerSec)) {
+    if (isValidNumber(r.outputTokensPerSec)) {
       const tpsScore = speedComponent(
         r.outputTokensPerSec,
         thresholds.outputTokensPerSec,
@@ -211,7 +210,7 @@ function computeResponseSpeed(
       tpsCount++;
     }
     // Total latency component.
-    if (isValidTiming(r.totalLatencyMs)) {
+    if (isValidNumber(r.totalLatencyMs)) {
       const latencyScore = speedComponent(
         r.totalLatencyMs,
         thresholds.totalLatencyMs,

@@ -1,0 +1,6 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {schedule,startRun} from "../../../open-sse/services/microbench/session.ts";
+const plan={profile:"nano" as const,seed:"r7-exclusions",budgetUsd:0.05,tokenBudget:200000,stream:false,adaptiveGeneration:true,targets:[{provider:"fixture",modelId:"a",connectionId:"fixture",price:{input:0,output:0,cached:0,source:"fixture"}}]};
+test("v3 exclusions preserve nesting and counts",()=>{const excludedExerciseIds=schedule(startRun(plan).plan).slice(0,7).map(e=>e.id);let prior:string[]=[];for(const [profile,count] of [["nano",12],["micro",42],["standard",100],["extended",300]] as const){const p=startRun({...plan,profile,excludedExerciseIds}).plan;const ids=schedule(p).map(e=>e.id);assert.equal(ids.length,count);assert.equal(new Set(ids).size,count);assert.ok(ids.every(id=>!excludedExerciseIds.includes(id)));assert.deepEqual(ids.slice(0,prior.length),prior);assert.deepEqual(schedule(p),schedule(JSON.parse(JSON.stringify(p))));prior=ids;}});
+test("v3 unknown and duplicate exclusions do not alter selection",()=>{const p=startRun(plan).plan;const id=schedule(p)[0].id;assert.deepEqual(schedule({...p,excludedExerciseIds:[id]}),schedule({...p,excludedExerciseIds:[id,id,"unknown"]}));});

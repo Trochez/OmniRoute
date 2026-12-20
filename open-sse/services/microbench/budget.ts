@@ -91,12 +91,67 @@ export function reserveBudget(
   // Compute reserved tokens from profile target.
   const reservedTokens = profile.targetCumulativeTokensPerModel;
 
-  // Estimate USD cost using real pricing when available, otherwise placeholder.
-  const priceIn = capabilityPricing?.inputUsdPer1M ?? PLACEHOLDER_PRICE_PER_1M_INPUT_TOKENS_USD;
-  const priceOut = capabilityPricing?.outputUsdPer1M ?? PLACEHOLDER_PRICE_PER_1M_OUTPUT_TOKENS_USD;
-  const reservedUsd = Math.round(
-    ((reservedTokens / 1e6) * priceIn + (reservedTokens / 1e6) * priceOut + Number.EPSILON) * 1e6,
-  ) / 1e6;
+  // Validate reserved token count – must be a positive safe integer.
+  if (!Number.isSafeInteger(reservedTokens) || reservedTokens <= 0) {
+    return {
+      decision: "exhausted",
+      providerId,
+      modelId,
+      reservedTokens: 0,
+      reservedUsd: 0,
+      reason: `invalid reservedTokens: must be a positive safe integer, got ${reservedTokens}`,
+    };
+  }
+
+  // Pricing must be supplied; otherwise we cannot safely reserve.
+  if (!capabilityPricing) {
+    return {
+      decision: "exhausted",
+      providerId,
+      modelId,
+      reservedTokens: 0,
+      reservedUsd: 0,
+      reason: "unknown pricing",
+    };
+  }
+
+  // Validate pricing values – reject negative, NaN, or infinite values.
+  const { inputUsdPer1M, outputUsdPer1M } = capabilityPricing;
+  if (!Number.isFinite(inputUsdPer1M) || inputUsdPer1M < 0) {
+    return {
+      decision: "exhausted",
+      providerId,
+      modelId,
+      reservedTokens: 0,
+      reservedUsd: 0,
+      reason: `invalid input pricing: ${inputUsdPer1M}`,
+    };
+  }
+  if (!Number.isFinite(outputUsdPer1M) || outputUsdPer1M < 0) {
+    return {
+      decision: "exhausted",
+      providerId,
+      modelId,
+      reservedTokens: 0,
+      reservedUsd: 0,
+      reason: `invalid output pricing: ${outputUsdPer1M}`,
+    };
+  }
+
+  // Calculate reserved USD using supplied pricing. No rounding that could zero‑out a positive cost.
+  const reservedUsd = (reservedTokens / 1e6) * inputUsdPer1M + (reservedTokens / 1e6) * outputUsdPer1M;
+
+  // Ensure the calculated cost is finite.
+  if (!Number.isFinite(reservedUsd)) {
+    return {
+      decision: "exhausted",
+      providerId,
+      modelId,
+      reservedTokens: 0,
+      reservedUsd: 0,
+      reason: `calculated cost is non‑finite: ${reservedUsd}`,
+    };
+  }
 
   // Budget check: if reservation exceeds budget, fail closed.
   if (reservedUsd > budgetUsd) {
@@ -140,6 +195,34 @@ export function recordReservation(
   reservedTokens: number,
   reservedUsd: number,
 ): BudgetLedgerEntry {
+  // Validation before mutating the ledger.
+  // 1. requestId must be non‑empty and not just whitespace.
+  if (!requestId || requestId.trim().length === 0) {
+    throw new Error('recordReservation: requestId is empty or whitespace');
+  }
+  // 2. requestId must be unique within the ledger.
+  if (ledger.entries.some((e) => e.requestId === requestId)) {
+    throw new Error(`recordReservation: requestId "${requestId}" already exists in ledger`);
+  }
+  // 3. reservedTokens must be a positive safe integer.
+  if (!Number.isSafeInteger(reservedTokens) || reservedTokens <= 0) {
+    throw new Error('recordReservation: reservedTokens must be a positive safe integer');
+  }
+  // 4. reservedUsd must be non‑negative, finite (NaN or infinite are invalid). Zero is allowed.
+  if (!Number.isFinite(reservedUsd) || reservedUsd < 0) {
+    throw new Error('recordReservation: reservedUsd must be a non‑negative finite number');
+  }
+  // 5. Adding reservedTokens must not overflow a safe integer.
+  const newTotalTokens = ledger.totalReservedTokens + reservedTokens;
+  if (!Number.isSafeInteger(newTotalTokens)) {
+    throw new Error('recordReservation: totalReservedTokens would exceed safe integer range');
+  }
+  // 6. Adding reservedUsd must remain finite.
+  const newTotalUsd = ledger.totalReservedUsd + reservedUsd;
+  if (!Number.isFinite(newTotalUsd)) {
+    throw new Error('recordReservation: totalReservedUsd would become non‑finite');
+  }
+
   const entry: BudgetLedgerEntry = {
     requestId,
     providerId,
@@ -152,8 +235,8 @@ export function recordReservation(
     settledAt: null,
   };
   ledger.entries.push(entry);
-  ledger.totalReservedTokens += reservedTokens;
-  ledger.totalReservedUsd += reservedUsd;
+  ledger.totalReservedTokens = newTotalTokens;
+  ledger.totalReservedUsd = newTotalUsd;
   return entry;
 }
 
@@ -165,13 +248,25 @@ export function settleEntry(
   actualUsd: number,
 ): boolean {
   const entry = ledger.entries.find((e) => e.requestId === requestId);
+  // 1. Return false if the request does not exist or is already settled.
   if (!entry || entry.settled) return false;
+  // 2. Validate actualUsd: must be finite and non‑negative (zero is allowed).
+  if (!Number.isFinite(actualUsd) || actualUsd < 0) return false;
+  // 3. Compute the prospective new totalActualUsd and ensure it is finite and non‑negative.
+  const newTotalActualUsd = ledger.totalActualUsd + actualUsd;
+  if (!Number.isFinite(newTotalActualUsd) || newTotalActualUsd < 0) return false;
+  // Record the actual usage, even if it exceeds the original reservation.
+  // Validate actualTokens: must be a safe integer and non‑negative.
+  if (!Number.isSafeInteger(actualTokens) || actualTokens < 0) return false;
+  // Compute prospective new totalActualTokens and ensure it is safe.
+  const newTotalActualTokens = ledger.totalActualTokens + actualTokens;
+  if (!Number.isSafeInteger(newTotalActualTokens) || newTotalActualTokens < 0) return false;
   entry.actualTokens = actualTokens;
   entry.actualUsd = actualUsd;
   entry.settled = true;
   entry.settledAt = new Date().toISOString();
-  ledger.totalActualTokens += actualTokens;
-  ledger.totalActualUsd += actualUsd;
+  ledger.totalActualTokens = newTotalActualTokens;
+  ledger.totalActualUsd = newTotalActualUsd;
   return true;
 }
 
@@ -202,15 +297,188 @@ export function enforceFailClosed(guard: FailClosedGuard): void {
 export function checkCumulativeBudget(
   ledger: BudgetLedger,
   budgetUsd: number,
+  additionalReservedUsd: number = 0,
 ): { ok: boolean; reason: string } {
+  // Validate inputs
   if (!Number.isFinite(budgetUsd) || budgetUsd < 0) {
     return { ok: false, reason: `invalid budget: ${budgetUsd}` };
   }
-  if (ledger.totalActualUsd > budgetUsd) {
+  if (!Number.isFinite(additionalReservedUsd) || additionalReservedUsd < 0) {
+    return { ok: false, reason: `invalid additionalReservedUsd: ${additionalReservedUsd}` };
+  }
+
+  // Compute reserved USD for unsettled entries only (to avoid double‑counting settled entries).
+  const reservedUsdUnsettled = ledger.entries
+    .filter((e) => !e.settled)
+    .reduce((sum, e) => sum + e.reservedUsd, 0);
+
+  // Validate ledger monetary values (actual and reserved) for negativity or non‑finite numbers.
+  if (!Number.isFinite(ledger.totalActualUsd) || ledger.totalActualUsd < 0) {
+    return { ok: false, reason: `invalid ledger totalActualUsd: ${ledger.totalActualUsd}` };
+  }
+  if (!Number.isFinite(reservedUsdUnsettled) || reservedUsdUnsettled < 0) {
+    return { ok: false, reason: `invalid ledger reservedUsdUnsettled: ${reservedUsdUnsettled}` };
+  }
+
+  const committedUsd = ledger.totalActualUsd + reservedUsdUnsettled + additionalReservedUsd;
+
+  if (!Number.isFinite(committedUsd)) {
+    return { ok: false, reason: `calculated total is non‑finite: ${committedUsd}` };
+  }
+
+  if (committedUsd > budgetUsd) {
     return {
       ok: false,
-      reason: `cumulative budget exceeded: actual ${ledger.totalActualUsd} USD > budget ${budgetUsd} USD`,
+      reason: `cumulative budget exceeded: committed ${committedUsd} USD > budget ${budgetUsd} USD`,
     };
   }
+
   return { ok: true, reason: "cumulative budget within bounds" };
+}
+
+/** Check whether cumulative token usage for a specific provider/model stays within a token budget.
+ * Returns `{ ok: true }` if the committed tokens (actual + reserved + additional) are
+ * less than or equal to `tokenBudget`. Returns `{ ok: false, reason }` for any
+ * validation failure or budget overflow.
+ */
+export function checkCumulativeTokens(
+  ledger: BudgetLedger,
+  providerId: string,
+  modelId: string,
+  tokenBudget: number,
+  additionalReservedTokens: number = 0,
+): { ok: boolean; reason: string } {
+  // Validate identifiers
+  if (!providerId || providerId.trim().length === 0) {
+    return { ok: false, reason: "providerId is empty or whitespace" };
+  }
+  if (!modelId || modelId.trim().length === 0) {
+    return { ok: false, reason: "modelId is empty or whitespace" };
+  }
+
+  // Validate tokenBudget and additionalReservedTokens
+  if (!Number.isSafeInteger(tokenBudget) || tokenBudget < 0) {
+    return { ok: false, reason: `invalid tokenBudget: ${tokenBudget}` };
+  }
+  if (!Number.isSafeInteger(additionalReservedTokens) || additionalReservedTokens < 0) {
+    return { ok: false, reason: `invalid additionalReservedTokens: ${additionalReservedTokens}` };
+  }
+
+  // Filter entries for the given provider/model
+  const relevantEntries = ledger.entries.filter(
+    (e) => e.providerId === providerId && e.modelId === modelId,
+  );
+
+  // Sum actual tokens from settled entries and reserved tokens from unsettled entries
+  let actualTokens = 0;
+  let reservedTokens = 0;
+  for (const e of relevantEntries) {
+    if (e.settled) {
+      if (!Number.isSafeInteger(e.actualTokens) || e.actualTokens < 0) {
+        return { ok: false, reason: `invalid actualTokens in entry ${e.requestId}` };
+      }
+      actualTokens += e.actualTokens;
+    } else {
+      if (!Number.isSafeInteger(e.reservedTokens) || e.reservedTokens < 0) {
+        return { ok: false, reason: `invalid reservedTokens in entry ${e.requestId}` };
+      }
+      reservedTokens += e.reservedTokens;
+    }
+    // Detect overflow during accumulation
+    if (!Number.isSafeInteger(actualTokens) || !Number.isSafeInteger(reservedTokens)) {
+      return { ok: false, reason: "token count overflow during accumulation" };
+    }
+  }
+
+  const committed = actualTokens + reservedTokens + additionalReservedTokens;
+  if (!Number.isSafeInteger(committed)) {
+    return { ok: false, reason: "committed token count exceeds safe integer range" };
+  }
+
+  if (committed > tokenBudget) {
+    return { ok: false, reason: `cumulative token budget exceeded: ${committed} > ${tokenBudget}` };
+  }
+
+  return { ok: true, reason: "cumulative token budget within bounds" };
+}
+
+/**
+ * Authorize a reservation and record it atomically.
+ *
+ * This helper combines the existing validation utilities to ensure that a
+ * reservation is allowed before mutating the ledger. It performs the following
+ * steps in order:
+ *   1. Verify the reservation decision is "reserved" – otherwise an error is
+ *      thrown.
+ *   2. Check that adding the reservation's USD cost does not exceed the overall
+ *      budget via {@link checkCumulativeBudget}. If the check fails, an error
+ *      is thrown.
+ *   3. Check that adding the reservation's token count does not exceed the token
+ *      budget for the specific provider/model via {@link checkCumulativeTokens}.
+ *      If the check fails, an error is thrown.
+ *   4. Record the reservation using {@link recordReservation} and return the
+ *      created {@link BudgetLedgerEntry}.
+ *
+ * The function is synchronous and does not duplicate any validation logic –
+ * it delegates to the existing helpers. If any validation step throws, the
+ * ledger remains unchanged because {@link recordReservation} is only called
+ * after all checks have passed.
+ */
+export function authorizeAndRecordReservation(
+  ledger: BudgetLedger,
+  requestId: string,
+  reservation: BudgetReservation,
+  budgetUsd: number,
+  tokenBudget: number,
+): BudgetLedgerEntry {
+  // Block authorization after reservation overrun.
+  const overrun = ledger.entries.find(
+    (entry) =>
+      entry.settled &&
+      (
+        entry.actualTokens > entry.reservedTokens ||
+        entry.actualUsd > entry.reservedUsd
+      ),
+  );
+
+  if (overrun) {
+    throw new Error(
+      `Reservation overrun detected: ${overrun.requestId}`,
+    );
+  }
+
+  // 1. Ensure the reservation was actually granted.
+  if (reservation.decision !== "reserved") {
+    throw new Error(
+      `authorizeAndRecordReservation: reservation decision is not "reserved" (got "${reservation.decision}")`,
+    );
+  }
+
+  // 2. Validate cumulative USD budget.
+  const budgetCheck = checkCumulativeBudget(ledger, budgetUsd, reservation.reservedUsd);
+  if (!budgetCheck.ok) {
+    throw new Error(`authorizeAndRecordReservation: ${budgetCheck.reason}`);
+  }
+
+  // 3. Validate cumulative token budget for the specific provider/model.
+  const tokenCheck = checkCumulativeTokens(
+    ledger,
+    reservation.providerId,
+    reservation.modelId,
+    tokenBudget,
+    reservation.reservedTokens,
+  );
+  if (!tokenCheck.ok) {
+    throw new Error(`authorizeAndRecordReservation: ${tokenCheck.reason}`);
+  }
+
+  // 4. Record the reservation – this mutates the ledger.
+  return recordReservation(
+    ledger,
+    requestId,
+    reservation.providerId,
+    reservation.modelId,
+    reservation.reservedTokens,
+    reservation.reservedUsd,
+  );
 }

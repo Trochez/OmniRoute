@@ -15,11 +15,7 @@
  * comparable only when every model uses the same fixed checkpoint schedule.
  */
 
-import type {
-  AdaptiveSampleConfig,
-  AdaptiveSampleResult,
-  WilsonInterval,
-} from "./types.ts";
+import type { AdaptiveSampleConfig, AdaptiveSampleResult, WilsonInterval } from "./types.ts";
 
 /** Minimum number of samples before any stopping rule may apply. */
 const MIN_SAMPLES = 2;
@@ -35,10 +31,7 @@ const MIN_SAMPLES = 2;
  * Returns {n: 0, center: 0, halfWidth: 1, lower: 0, upper: 1} for empty
  * samples (maximum uncertainty, never NaN).
  */
-function wilsonInterval(
-  values: number[],
-  confidence: number,
-): WilsonInterval {
+function wilsonInterval(values: number[], confidence: number): WilsonInterval {
   const n = values.length;
   const z = zScore(confidence);
 
@@ -48,8 +41,8 @@ function wilsonInterval(
 
   const x = values.reduce((s, v) => s + (v > 0.5 ? 1 : 0), 0);
   const denominator = n + z * z;
-  const center = (x + z * z / 2) / denominator;
-  const inside = (x * (n - x)) / n + z * z / 4;
+  const center = (x + (z * z) / 2) / denominator;
+  const inside = (x * (n - x)) / n + (z * z) / 4;
   const halfWidth = (z / denominator) * Math.sqrt(inside);
 
   return {
@@ -65,8 +58,8 @@ function wilsonInterval(
 function zScore(confidence: number): number {
   if (confidence >= 0.99) return 2.576;
   if (confidence >= 0.95) return 1.96;
-  if (confidence >= 0.90) return 1.645;
-  if (confidence >= 0.80) return 1.282;
+  if (confidence >= 0.9) return 1.645;
+  if (confidence >= 0.8) return 1.282;
   return 1.96;
 }
 
@@ -75,15 +68,11 @@ function zScore(confidence: number): number {
  * Used only for non-binary (continuous) metrics. Returns 1 (maximum
  * uncertainty) when fewer than 2 samples are available.
  */
-export function confidenceIntervalHalfWidth(
-  values: number[],
-  confidence: number,
-): number {
+export function confidenceIntervalHalfWidth(values: number[], confidence: number): number {
   const n = values.length;
   if (n < 2) return 1;
   const mean = values.reduce((s, v) => s + v, 0) / n;
-  const variance =
-    values.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1);
+  const variance = values.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1);
   const stdDev = Math.sqrt(variance);
   const se = stdDev / Math.sqrt(n);
   return zScore(confidence) * se;
@@ -91,9 +80,8 @@ export function confidenceIntervalHalfWidth(
 
 /** Run adaptive sampling for one model.
  *
- * Takes `initialSamples` scores, then adds samples one at a time until the
- * confidence interval half-width is below `stopWidth` or `maxAdditionalSamples`
- * is reached. No synthetic evidence is generated: only the provided observed
+ * Takes `initialSamples` scores, then evaluates the remaining observed samples at a fixed final checkpoint
+ * unless the initial checkpoint satisfies the stopping rule. No synthetic evidence is generated: only the provided observed
  * scores are used. If fewer than `config.initialSamples` scores are provided,
  * sampling stops at the available count and reports maximum uncertainty.
  *
@@ -103,7 +91,7 @@ export function confidenceIntervalHalfWidth(
 export function runAdaptiveSampling(
   modelId: string,
   scores: number[],
-  config: AdaptiveSampleConfig,
+  config: AdaptiveSampleConfig
 ): AdaptiveSampleResult {
   const values = [...scores];
   let stoppedEarly = false;
@@ -112,32 +100,22 @@ export function runAdaptiveSampling(
   const initialSamples = Math.max(0, Math.floor(config.initialSamples));
   const maxAdditional = Math.max(0, Math.floor(config.maxAdditionalSamples));
 
-  // Use only the provided observed scores; never duplicate to simulate more.
+  // Evaluate only at the initial and final predeclared checkpoints.
   const usable = values.slice(0, initialSamples);
-
-  // Minimum sample size before any stopping rule may apply.
-  const effectiveN = Math.max(usable.length, MIN_SAMPLES);
-
-  let interval = wilsonInterval(usable, config.confidence);
-  let uncertainty = interval.halfWidth;
-
-  let additional = 0;
-  while (
-    usable.length < effectiveN + maxAdditional &&
-    uncertainty > config.stopWidth &&
-    usable.length < values.length
-  ) {
-    // No new observed results are available in Phase 1; stop rather than
-    // fabricating samples. Sequential stopping (peeking after every sample)
-    // inflates the false-positive rate; results are comparable only when all
-    // models use the same fixed checkpoint schedule.
-    break;
-  }
-
+  const maximum = initialSamples + maxAdditional;
+  let uncertainty =
+    usable.length < Math.max(MIN_SAMPLES, initialSamples)
+      ? 1
+      : wilsonInterval(usable, config.confidence).halfWidth;
   stoppedEarly =
-    usable.length >= MIN_SAMPLES &&
-    additional < maxAdditional &&
+    usable.length >= Math.max(MIN_SAMPLES, initialSamples) &&
+    maxAdditional > 0 &&
     uncertainty <= config.stopWidth;
+  if (!stoppedEarly && usable.length >= initialSamples) {
+    usable.push(...values.slice(usable.length, maximum));
+    uncertainty =
+      usable.length < MIN_SAMPLES ? 1 : wilsonInterval(usable, config.confidence).halfWidth;
+  }
 
   const meanScore =
     usable.length === 0
@@ -161,7 +139,7 @@ export function runAdaptiveSampling(
  */
 export function runAdaptiveSamplingAll(
   modelScores: Record<string, number[]>,
-  config: AdaptiveSampleConfig,
+  config: AdaptiveSampleConfig
 ): AdaptiveSampleResult[] {
   const results: AdaptiveSampleResult[] = [];
   for (const [modelId, scores] of Object.entries(modelScores)) {
@@ -181,10 +159,8 @@ export function adaptiveSummary(results: AdaptiveSampleResult[]): {
   if (results.length === 0) {
     return { meanScore: 0, meanUncertainty: 0, totalSamples: 0, allStoppedEarly: true };
   }
-  const meanScore =
-    results.reduce((s, r) => s + r.meanScore, 0) / results.length;
-  const meanUncertainty =
-    results.reduce((s, r) => s + r.uncertainty, 0) / results.length;
+  const meanScore = results.reduce((s, r) => s + r.meanScore, 0) / results.length;
+  const meanUncertainty = results.reduce((s, r) => s + r.uncertainty, 0) / results.length;
   const totalSamples = results.reduce((s, r) => s + r.samplesTaken, 0);
   const allStoppedEarly = results.every((r) => r.stoppedEarly);
   return { meanScore, meanUncertainty, totalSamples, allStoppedEarly };
@@ -195,5 +171,6 @@ export const DEFAULT_ADAPTIVE_CONFIG: AdaptiveSampleConfig = {
   initialSamples: 3,
   maxAdditionalSamples: 7,
   confidence: 0.95,
-  stopWidth: 0.05,
+  // At n=3 the 95% Wilson half-width is .281 for unanimous, .365 for mixed.
+  stopWidth: 0.29,
 };

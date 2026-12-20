@@ -1,0 +1,10 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {speedEvidence} from "../../../open-sse/services/microbench/speed.ts";
+import type {ExerciseResult} from "../../../open-sse/services/microbench/types.ts";
+const row=(totalLatencyMs:number|null,ttftMs:number|null=null,outputTokensPerSec:number|null=null)=>({transportStatus:"ok",totalLatencyMs,ttftMs,outputTokensPerSec} as ExerciseResult);
+test("reference anchors",()=>assert.equal(speedEvidence([row(2000,500,50)]).speed,0.5));
+test("continuous throughput",()=>assert.ok(speedEvidence([row(null,null,300)]).speed!>speedEvidence([row(null,null,20)]).speed!));
+test("no invented timing",()=>{const x=speedEvidence([row(2000)]);assert.equal(x.speed,0.5);assert.equal(x.ttft.score,null);assert.equal(x.throughput.score,null);});
+test("invalid measurements",()=>assert.equal(speedEvidence([row(-1,Infinity,NaN)]).speed,null));
+test("transport excluded",()=>assert.equal(speedEvidence([{...row(2000),transportStatus:"transport_failure"}]).speed,null));
